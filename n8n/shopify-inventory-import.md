@@ -50,4 +50,23 @@ Run the workflow and open **Review stock differences**. Denver comes first. The 
 
 For a real check, work in a private n8n instance. Preserve leading zeros, include every applicable option value and use the same locations. Keep buyer and order information out of the workflow. The comparison does not verify bin moves or determine why a quantity changed.
 
-The [replay test](replay-stock.cjs) reads these two CSV blocks directly. OpenAI Codex wrote the example and the workflow. The repository also links to a separate paid product for variant attributes. No purchase or API call is involved in this check.
+## Try a file with missing and duplicate records
+
+Use the raw text from the [submitted quantities](examples/submitted.csv) and [later export](examples/later.csv) in the same two fields. These are small, fictional inputs for the comparison. Do not upload them to your store.
+
+| What the free workflow shows | Why it matters |
+|---|---|
+| SKU 0009 shows **+2 in Denver** and **−2 in Austin**. | The target was six Clay mugs in each location. Both snapshots show twelve in total. |
+| SKU 0094 is missing from the later export. | Check the selected locations before assuming zero. |
+| SKU 0095 has two counts in Denver. | The workflow refuses to pick either row. A last-row lookup would hide this. |
+| SKU 0093 has no target. | The observed change from eight to seven is outside the request. |
+
+Of the eleven submitted rows, two align, four differ, four cannot be compared and one has no target. The [replay test](replay-stock.cjs) checks the worked example and this second pair against the free workflow.
+
+## If you need a report to share
+
+The workflow above is free under the MIT license. To see the same eleven records grouped for an operations team, [open the sample report](https://stockproof-kit.gonzalodbruno.workers.dev/). Look under **Equal totals hide differences** for the two mug rows.
+
+I also sell [Stockproof for $15](https://automationworkflows.io/product/stockproof-shopify-inventory-check-by-location-for-n8n). It adds an offline CSV file picker, an offset check and a printable report with an exception list. It accepts English All states files up to 5,000 records and 1 MB each. The free workflow here accepts up to 50,000 records within its text limit.
+
+OpenAI Codex created the examples, workflow and tests. Both checks run without a Shopify connection.

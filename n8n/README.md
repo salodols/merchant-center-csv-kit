@@ -45,6 +45,8 @@ In **Paste import and later export** use the submitted rows in `requested_csv` a
 
 Open **Review stock differences**. Change the fresh Austin count from 8 to 12 in the second node and rerun. Both locations should match. A blank target means no count was requested. Differences are observed minus target. Check skipped rows, orders and transfers before acting. A match cannot establish why stock moved. This workflow does not validate bin moves.
 
+For a second case, [try the two free CSV files](shopify-inventory-import.md#try-a-file-with-missing-and-duplicate-records). Look for a missing SKU, a repeated count and two warehouse discrepancies that cancel out. You can compare the free workflow's rows with a [sample report from my optional paid tool](https://stockproof-kit.gonzalodbruno.workers.dev/).
+
 ## When the same feed breaks again
 
 If the IDs look right but two colors or sizes have become indistinguishable, [check one product family for free](https://variant-drift-csv.gonzalodbruno.workers.dev/duplicate-variant). For ongoing checks before publishing, [prepare two complete snapshots locally](../README.md#prepare-a-complete-comparison). The separate [Variant Drift API](https://rapidapi.com/GonzaloDols/api/variant-drift) compares variant attributes across snapshots. It does not reconcile stock or purchase events. [Pricing and bandwidth limits](../README.md#optional-automation).

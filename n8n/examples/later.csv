@@ -1,0 +1,12 @@
+Handle,Option 1 Value,SKU,Location,Bin name,On hand (current),On hand (new)
+notebook,A5,0097,Denver,B05,0,
+notebook,B6,0096,Denver,B04,3,
+ink,Gold,0095,Denver,,3,
+ink,Gold,0095,Denver,,4,
+sticker-set,Default Title,0093,Austin,,7,
+card-set,Default Title,0092,Austin,,2,
+canvas-bag,Red,0008,Austin,A02,9,
+canvas-bag,Blue,0007,Austin,A01,8,
+canvas-bag,Blue,0007,Denver,A01,0,
+mug,Clay,0009,Austin,D02,4,
+mug,Clay,0009,Denver,D02,8,
