@@ -1,0 +1,193 @@
+{
+  "name": "Check Google Ads sold item IDs against a Merchant Center CSV",
+  "nodes": [
+    {
+      "id": "3f03c4b8-edaf-41e6-9a7a-109101262900",
+      "name": "Run a manual check",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        180
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "3f03c4b8-edaf-41e6-9a7a-109101262901",
+      "name": "Paste sold IDs and catalog",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        180
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3f03c4b8-edaf-41e6-9a7a-109101262950",
+              "name": "cart_csv",
+              "value": "item_id\nMUG-001\nMUG-001\nCUP-BLUE\n90071992547409931234_0042\n0042\nSHARED\nDUP-1\nITEM-8\nmug-001",
+              "type": "string"
+            },
+            {
+              "id": "3f03c4b8-edaf-41e6-9a7a-109101262951",
+              "name": "feed_csv",
+              "value": "id,sku,variant_id\nMUG-001,,\nMUG-001,,\nshopify_ES_90071992547409931234_0042,CUP-BLUE,0042\nMUG-002,SHARED,\nMUG-003,SHARED,\nDUP-1,K-1,\nDUP-1,K-2,\nITEM-8,,\nITEM-9,,ITEM-8",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "3f03c4b8-edaf-41e6-9a7a-109101262902",
+      "name": "Read text IDs without rounding",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        180
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Read fixed CSV/TSV text. Headers must match the sample. No type inference.\nconst src = $input.all();\nif (src.length !== 1) throw Error('Start with exactly one item.');\nfunction parse(name, text, cols, required, max, strict) {\n  function stop(message) {throw Error(name+' | '+message);}\n  if (typeof text !== 'string' || !text || text.length>1000000) stop('Use 1 to 1000000 characters.');\n  text=text.replace(/^\\uFEFF/,'').replace(/\\r\\n?/g,'\\n');\n  const first=text.split('\\n',1)[0];\n  const delim=first.includes('\\t')?'\\t':first.includes(';')?';':',';\n  const records=[];\n  let line=1, key=null, field='', quoted=false, closed=false, values=[];\n  function take() {\n    if (values.length>=60 || field.length>8192) stop('Use at most 60 columns and 8192 characters per field.');\n    values.push(field);field='';closed=false;\n  }\n  function finish() {\n    take();\n    if (!key) {\n      key=values.map(s=>s.trim());\n      if (key.some(k=>!k)||new Set(key).size!==key.length) stop('Remove empty or duplicate headings.');\n      if (required.some(k=>!key.includes(k))) stop('Check required headers against the example.');\n      if (strict && key.some(k=>!cols.includes(k))) stop('Keep only the example ID columns.');\n    } else {\n      if (values.length!==key.length || values.every(t=>t==='')) stop('Check column count or blank record at row '+line+'.');\n      const obj={};\n      key.forEach((k,i)=>{\n        if (!cols.includes(k)) return;\n        if (strict && !required.includes(k) && values[i]==='') return;\n        obj[k]=values[i];\n      });\n      records.push(obj);\n      if (records.length>max) stop('Use at most '+max+' records.');\n    }\n    line++;values=[];\n  }\n  for(let i=0;i<text.length;i++) {\n    const ch=text[i];\n    if(quoted) {\n      if(ch!=='\"')field+=ch;\n      else if(text[i+1]==='\"') {field+='\"';i++;}\n      else {quoted=false;closed=true;}\n    } else if(ch===delim)take();\n    else if(ch==='\\n')finish();\n    else if(closed)stop('Unexpected character after a closing quote at row '+line+'.');\n    else if(ch==='\"'&&!field)quoted=true;\n    else if(ch==='\"')stop('Quote within an unquoted cell at row '+line+'.');\n    else field+=ch;\n  }\n  if(quoted)stop('Check unclosed quotes at row '+line+'.');\n  if(field||closed||values.length)finish();\n  if(!records.length)stop('Add at least one row after the header.');\n  return records;\n}\nconst fields=src[0].json;\nconst cart=parse('cart',fields.cart_csv,['item_id'],['item_id'],5000,true);\nconst feed=parse('feed',fields.feed_csv,['id','sku','variant_id'],['id'],50000,true);\nreturn [{json:{cart,feed},pairedItem:{item:0}}];"
+      }
+    },
+    {
+      "id": "3f03c4b8-edaf-41e6-9a7a-109101262903",
+      "name": "Compare IDs and supporting evidence",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        760,
+        180
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// n8n Code node | JavaScript | Run Once for All Items\n// Input is one item with cart and feed arrays. Only product identifiers are read.\nconst input = $input.all();\nconst limits = { cart: 5000, feed: 50000, length: 256, chars: 5000000, perId: 1000, total: 20000 };\nconst own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);\nconst record = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);\nif (!Array.isArray(input) || input.length !== 1 || !record(input[0]) || !record(input[0].json)) {\n  throw new Error('Provide exactly one JSON item with cart and feed arrays.');\n}\nconst data = input[0].json;\nfor (const name of ['cart', 'feed']) {\n  if (!own(data, name) || !Array.isArray(data[name]) || !data[name].length || data[name].length > limits[name]) {\n    throw new Error(name + ' must contain 1 to ' + limits[name] + ' rows.');\n  }\n}\nlet chars = 0;\nfunction read(row, name, path, optional = false) {\n  if (!record(row)) throw new Error(path + ' must be a JSON object.');\n  if (optional && !own(row, name)) return undefined;\n  const value = own(row, name) ? row[name] : undefined;\n  if (typeof value !== 'string' || value.length > limits.length || !/\\S/u.test(value) || /[\\u0000-\\u001f\\u007f-\\u009f]/u.test(value)) {\n    throw new Error(path + '.' + name + ' must be a nonblank string of up to 256 characters without control characters.');\n  }\n  chars += value.length;\n  if (chars > limits.chars) throw new Error('Input identifiers exceed 5,000,000 characters.');\n  return value;\n}\n\n// Require an observed country-qualified ID on at least one side of a pair.\n// Neither the country token nor a suffix by itself establishes a literal match.\nconst shopify = /^shopify_[A-Z]{2}_([0-9]+)_([0-9]+)$/;\nconst barePair = /^(?:shopify_)?([0-9]+)_([0-9]+)$/;\nconst carts = new Map();\nconst qualifiedCarts = new Map();\nfor (let i = 0; i < data.cart.length; i++) {\n  const value = read(data.cart[i], 'item_id', 'cart[' + i + ']');\n  if (carts.has(value)) {\n    carts.get(value).count++;\n    continue;\n  }\n  carts.set(value, { count: 1, hits: new Map() });\n  const parts = shopify.exec(value);\n  if (parts) {\n    const pair = parts[1] + '_' + parts[2];\n    if (!qualifiedCarts.has(pair)) qualifiedCarts.set(pair, []);\n    qualifiedCarts.get(pair).push(value);\n  }\n}\nconst evidenceOrder = ['literal_id', 'sku', 'variant_id', 'shopify_pair', 'shopify_variant'];\nconst feed = new Map();\nlet total = 0;\nfunction note(value, group, reason) {\n  const cart = carts.get(value);\n  if (!cart) return;\n  if (!cart.hits.has(group.id)) {\n    if (cart.hits.size >= limits.perId || ++total > limits.total) {\n      throw new Error('Too many candidate IDs. Narrow the catalog scope or split the cart. No rows were truncated.');\n    }\n    cart.hits.set(group.id, new Set());\n  }\n  cart.hits.get(group.id).add(reason);\n}\nfor (let i = 0; i < data.feed.length; i++) {\n  const path = 'feed[' + i + ']';\n  const row = data.feed[i];\n  const id = read(row, 'id', path);\n  let group = feed.get(id);\n  if (!group) {\n    const parts = shopify.exec(id);\n    group = { id, rows: 0, embedded: parts ? parts[2] : undefined, conflicts: new Set() };\n    feed.set(id, group);\n    note(id, group, 'literal_id');\n    if (parts) {\n      const pair = parts[1] + '_' + parts[2];\n      note(pair, group, 'shopify_pair');\n      note('shopify_' + pair, group, 'shopify_pair');\n      note(parts[2], group, 'shopify_variant');\n    } else {\n      const bare = barePair.exec(id);\n      if (bare) {\n        const values = qualifiedCarts.get(bare[1] + '_' + bare[2]) || [];\n        for (const value of values) note(value, group, 'shopify_pair');\n      }\n    }\n  }\n  group.rows++;\n  for (const field of ['sku', 'variant_id']) {\n    const value = read(row, field, path, true);\n    if (value === undefined) continue;\n    if ((own(group, field) && group[field] !== value) ||\n        (field === 'variant_id' && group.embedded !== undefined && group.embedded !== value)) {\n      group.conflicts.add(field);\n    }\n    group[field] = value;\n    note(value, group, field);\n  }\n}\n\nconst results = [];\nfor (const [item_id, cart] of carts) {\n  const candidates = [];\n  for (const [id, evidence] of cart.hits) {\n    const group = feed.get(id);\n    candidates.push({\n      id,\n      evidence: evidenceOrder.filter((e) => evidence.has(e)),\n      feed_rows: group.rows,\n      conflicting_fields: ['sku', 'variant_id'].filter((field) => group.conflicts.has(field)),\n    });\n  }\n  // Show literal evidence first. No winner is selected among conflicting rows.\n  candidates.sort((a, b) => a.id === b.id ? 0 : a.id === item_id ? -1 : b.id === item_id ? 1 : a.id < b.id ? -1 : 1);\n  const exact_match = feed.has(item_id);\n  const candidate_count = candidates.length;\n  let status = 'unmatched';\n  if (candidate_count > 1 || candidates.some((c) => c.conflicting_fields.length > 0)) status = 'ambiguous';\n  else if (candidate_count === 1) status = exact_match ? 'exact' : 'candidate';\n  results.push({ json: { item_id, occurrences: cart.count, status, exact_match, candidate_count, candidates } });\n}\nreturn results;"
+      }
+    },
+    {
+      "id": "3f03c4b8-edaf-41e6-9a7a-109101262904",
+      "name": "Review the unmatched IDs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1010,
+        180
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const rows=$input.all();\nconst order=['ambiguous','unmatched','candidate','exact'];\nconst checks={\n  ambiguous:'Check conflicting rows or multiple possible products. Never select one automatically.',\n  unmatched:'Check store, market, linked account and historical coverage. Then inspect the purchase event.',\n  candidate:'Verify product and option in the source catalog. Inspect the ID sent at purchase.',\n  exact:'ID exists in this snapshot. Verify the linked account and feed at conversion time.'\n};\nreturn rows.map(({json:x},i)=>({\n  json:{\n    status:x.status,\n    item_id:x.item_id,\n    input_rows:x.occurrences,\n    literal_id_present:x.exact_match,\n    possible_products:x.candidate_count,\n    first_id_for_review:x.candidate_count===1?x.candidates[0].id:null,\n    evidence:[...new Set(x.candidates.flatMap(r=>r.evidence))].join(' / '),\n    next_check:checks[x.status],\n    details:x.candidates\n  },\n  pairedItem:{item:i}\n})).sort((a,b)=>order.indexOf(a.json.status)-order.indexOf(b.json.status));"
+      }
+    },
+    {
+      "id": "3f03c4b8-edaf-41e6-9a7a-109101262905",
+      "name": "Investigate sold item IDs",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -800,
+        -160
+      ],
+      "parameters": {
+        "content": "### How it works\n\nInvestigate the Google Ads warning about sold item IDs missing from Merchant Center. Run this workflow manually. It reads two delimited tables, compares the ID strings and looks for clues in SKU, variant ID and common Shopify product and variant pairs. It never writes to the feed or your tags.\n\n### Setup\n\nUse JavaScript Code nodes. No credentials. Run the example first. Open **Review the unmatched IDs** in Table view. SHARED has two candidates. MUG-001 matches exactly. Lowercase mug-001 has no match.\n\nIn **Paste sold IDs and catalog**, replace both fixed strings. In cart_csv, paste one column headed item_id from the warning (up to 5,000 rows). In feed_csv, include id and optionally sku and variant_id (up to 50,000 rows). Use one account, market and catalog. Only paste product identifiers. Keep any leading zeros. Use commas, tabs or semicolons and a header. Limit each input to one million characters. Keep headings and fields as text. Avoid expression mode. Pasted input can persist in your n8n workspace.\n\n### Customization\n\nChange mug-001 to MUG-001 to see the case-sensitive result. Check all candidate and ambiguous rows manually. Counts refer to input rows, not conversions. A current match cannot establish availability at purchase time. [Google’s diagnostic guide](https://support.google.com/google-ads/answer/16300259?hl=en) explains why you should check the ID sent at checkout before changing existing feed IDs.",
+        "height": 1100,
+        "width": 660,
+        "color": 1
+      }
+    },
+    {
+      "id": "3f03c4b8-edaf-41e6-9a7a-109101262906",
+      "name": "Select comparable IDs",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -20
+      ],
+      "parameters": {
+        "content": "## Use text IDs\nStart with the exact IDs in your conversion warning. Include all feed variants from the same Merchant Center account and market.",
+        "height": 420,
+        "width": 740,
+        "color": 7
+      }
+    },
+    {
+      "id": "3f03c4b8-edaf-41e6-9a7a-109101262907",
+      "name": "Inspect evidence",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        680,
+        -20
+      ],
+      "parameters": {
+        "content": "## Check uncertain IDs first\nExpand details for matching fields and feed row counts. A candidate is a hypothesis. Confirm the sent item and selected variant before acting.",
+        "height": 420,
+        "width": 530,
+        "color": 7
+      }
+    }
+  ],
+  "connections": {
+    "Run a manual check": {
+      "main": [
+        [
+          {
+            "node": "Paste sold IDs and catalog",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paste sold IDs and catalog": {
+      "main": [
+        [
+          {
+            "node": "Read text IDs without rounding",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read text IDs without rounding": {
+      "main": [
+        [
+          {
+            "node": "Compare IDs and supporting evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare IDs and supporting evidence": {
+      "main": [
+        [
+          {
+            "node": "Review the unmatched IDs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false
+  }
+}

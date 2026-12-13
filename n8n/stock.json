@@ -1,0 +1,193 @@
+{
+  "name": "Verify Shopify inventory by location after a CSV import",
+  "nodes": [
+    {
+      "id": "3f03c4b8-edaf-41e6-9a7a-109301262900",
+      "name": "Run a manual check",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        180
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "3f03c4b8-edaf-41e6-9a7a-109301262901",
+      "name": "Paste import and later export",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        180
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3f03c4b8-edaf-41e6-9a7a-109301262950",
+              "name": "requested_csv",
+              "value": "Handle,Option 1 Value,SKU,Location,Bin name,On hand (current),On hand (new)\ncanvas-bag,Blue,0007,Denver,A01,5,0\ncanvas-bag,Blue,0007,Austin,A01,8,12\ncanvas-bag,Red,0008,Austin,A02,3,11\ncard-set,Default Title,0092,Austin,,2,2\nsticker-set,Default Title,0093,Austin,,8,\nink,Black,0094,Denver,,3,1\nink,Gold,0095,Denver,,2,4\nnotebook,B6,0096,Denver,B04,,3\nnotebook,A5,0097,Denver,B05,Not stocked,0",
+              "type": "string"
+            },
+            {
+              "id": "3f03c4b8-edaf-41e6-9a7a-109301262951",
+              "name": "observed_csv",
+              "value": "Handle,Option 1 Value,SKU,Location,Bin name,On hand (current),On hand (new)\nnotebook,A5,0097,Denver,B05,0,\nnotebook,B6,0096,Denver,B04,3,\nink,Gold,0095,Denver,,3,\nink,Gold,0095,Denver,,4,\nsticker-set,Default Title,0093,Austin,,7,\ncard-set,Default Title,0092,Austin,,2,\ncanvas-bag,Red,0008,Austin,A02,9,\ncanvas-bag,Blue,0007,Austin,A01,8,\ncanvas-bag,Blue,0007,Denver,A01,0,",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "3f03c4b8-edaf-41e6-9a7a-109301262902",
+      "name": "Read inventory columns",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        180
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Read fixed CSV/TSV text. Headers must match the sample. No type inference.\nconst src = $input.all();\nif (src.length !== 1) throw Error('Start with exactly one item.');\nfunction parse(name, text, cols, required, max, strict) {\n  function stop(message) {throw Error(name+' | '+message);}\n  if (typeof text !== 'string' || !text || text.length>1000000) stop('Use 1 to 1000000 characters.');\n  text=text.replace(/^\\uFEFF/,'').replace(/\\r\\n?/g,'\\n');\n  const first=text.split('\\n',1)[0];\n  const delim=first.includes('\\t')?'\\t':first.includes(';')?';':',';\n  const records=[];\n  let line=1, key=null, field='', quoted=false, closed=false, values=[];\n  function take() {\n    if (values.length>=60 || field.length>8192) stop('Use at most 60 columns and 8192 characters per field.');\n    values.push(field);field='';closed=false;\n  }\n  function finish() {\n    take();\n    if (!key) {\n      key=values.map(s=>s.trim());\n      if (key.some(k=>!k)||new Set(key).size!==key.length) stop('Remove empty or duplicate headings.');\n      if (required.some(k=>!key.includes(k))) stop('Check required headers against the example.');\n      if (strict && key.some(k=>!cols.includes(k))) stop('Keep only the example ID columns.');\n    } else {\n      if (values.length!==key.length || values.every(t=>t==='')) stop('Check column count or blank record at row '+line+'.');\n      const obj={};\n      key.forEach((k,i)=>{\n        if (!cols.includes(k)) return;\n        if (strict && !required.includes(k) && values[i]==='') return;\n        obj[k]=values[i];\n      });\n      records.push(obj);\n      if (records.length>max) stop('Use at most '+max+' records.');\n    }\n    line++;values=[];\n  }\n  for(let i=0;i<text.length;i++) {\n    const ch=text[i];\n    if(quoted) {\n      if(ch!=='\"')field+=ch;\n      else if(text[i+1]==='\"') {field+='\"';i++;}\n      else {quoted=false;closed=true;}\n    } else if(ch===delim)take();\n    else if(ch==='\\n')finish();\n    else if(closed)stop('Unexpected character after a closing quote at row '+line+'.');\n    else if(ch==='\"'&&!field)quoted=true;\n    else if(ch==='\"')stop('Quote within an unquoted cell at row '+line+'.');\n    else field+=ch;\n  }\n  if(quoted)stop('Check unclosed quotes at row '+line+'.');\n  if(field||closed||values.length)finish();\n  if(!records.length)stop('Add at least one row after the header.');\n  return records;\n}\nconst fields=src[0].json;\nconst names=['Handle','SKU','Location','Bin name','On hand (current)','On hand (new)'];\nfor(const i of [1,2,3])for(const field of [' Name',' Value']) names.push('Option '+i+field,'Option'+i+field);\nconst required=['Handle','Location','On hand (current)'];\nconst requested=parse('requested',fields.requested_csv,names,[...required,'On hand (new)'],50000,false);\nconst observed=parse('observed',fields.observed_csv,names,required,50000,false);\nreturn [{json:{requested,observed},pairedItem:{item:0}}];"
+      }
+    },
+    {
+      "id": "3f03c4b8-edaf-41e6-9a7a-109301262903",
+      "name": "Check bins and compare quantities",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        760,
+        180
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// n8n Code node, JavaScript, Run Once for All Items.\n// One input holds the uploaded inventory rows and a later All states export.\n// No network, storage or inventory writes. Line numbers include a header at 1.\nconst input = $input.all();\nconst CURRENT = 'On hand (current)';\nconst NEW = 'On hand (new)';\nconst NOT_STOCKED = 'Not stocked';\nconst own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);\nconst record = v => v !== null && typeof v === 'object' && !Array.isArray(v);\nif (input.length !== 1 || !record(input[0]?.json)) {\n  throw new Error('Provide exactly one input item with requested and observed arrays.');\n}\nconst { requested, observed } = input[0].json;\nconst limit = 50000;\n\nfunction checkTable(rows, isRequest) {\n  if (!Array.isArray(rows) || !rows.length || rows.length > limit) {\n    throw new Error('Each inventory table must contain 1 to 50000 records.');\n  }\n  const required = ['Handle', 'Location', CURRENT];\n  if (isRequest) required.push(NEW);\n  const usable = rows.some(r => record(r) && required.every(k => own(r, k)) &&\n    (own(r, 'Option 1 Value') || own(r, 'Option1 Value')));\n  if (!usable) {\n    throw new Error(isRequest\n      ? 'Requested data needs All states headers including Handle, Option 1 Value, Location, On hand (current) and On hand (new).'\n      : 'Observed data needs All states headers including Handle, Option 1 Value, Location and On hand (current).');\n  }\n}\ncheckTable(requested, true);\ncheckTable(observed, false);\n\n// null means an explicitly empty cell, undefined means an invalid quantity.\nfunction quantity(x) {\n  if (x === '' || x === null) return null;\n  if (x === NOT_STOCKED) return x;\n  if (typeof x === 'string' && /^-?[0-9]+$/.test(x)) x = Number(x);\n  return Number.isSafeInteger(x) ? x : undefined;\n}\n\nfunction readRow(row, index) {\n  const r = record(row) ? row : {};\n  let issue = '';\n  function identifier(key) {\n    if (!own(r, key) || r[key] == null) return '';\n    const v = r[key];\n    if (typeof v !== 'string' || v.length > 1024 || /[\\u0000-\\u001f\\u007f]/.test(v)) {\n      issue = 'INVALID_IDENTIFIER';\n      return '';\n    }\n    if (v !== v.trim()) issue = 'PADDED_IDENTIFIER';\n    return v;\n  }\n  function option(n) {\n    const spaced = 'Option ' + n + ' Value';\n    const compact = 'Option' + n + ' Value';\n    const a = identifier(spaced), b = identifier(compact);\n    if (own(r, spaced) && own(r, compact) && a !== b) issue = 'CONFLICTING_OPTION_COLUMNS';\n    const v = own(r, spaced) ? a : b;\n    if (!v && (identifier('Option ' + n + ' Name') || identifier('Option' + n + ' Name'))) {\n      issue = 'INCOMPLETE_VARIANT';\n    }\n    return v;\n  }\n  const handle = identifier('Handle'), sku = identifier('SKU');\n  const location = identifier('Location'), bin = identifier('Bin name');\n  const opts = [option(1), option(2), option(3)];\n  if (!handle || !location || !opts[0] || (!opts[1] && opts[2]) || /\\s/.test(handle)) {\n    issue ||= 'INCOMPLETE_IDENTITY';\n  }\n  const current = own(r, CURRENT) ? quantity(r[CURRENT]) : undefined;\n  const next = own(r, NEW) ? quantity(r[NEW]) : undefined;\n  // Case-insensitive location is documented. Other normalization only flags\n  // collisions, and is never sufficient to establish a match.\n  const strict = [handle, ...opts, location.toLowerCase(), bin];\n  const fold = x => x.trim().normalize('NFC').toLowerCase();\n  const folded = strict.map(fold);\n  return {\n    line: index + 2, sku, handle, location, bin, issue, current, next,\n    pending: own(r, NEW) && r[NEW] !== '' && r[NEW] !== null,\n    key: JSON.stringify(strict), lookalike: JSON.stringify(folded),\n    place: JSON.stringify(folded.slice(0, -1)),\n    skuKey: sku && location ? JSON.stringify([fold(sku), fold(location), fold(bin)]) : ''\n  };\n}\n\nfunction makeIndex(rows) {\n  const variants = new Map(), skus = new Map(), bins = new Map();\n  // Null records a collision. Even two identical quantities cannot prove\n  // which of two rows was imported. Do not silently keep the last row.\n  function add(map, key, r) {\n    map.set(key, map.has(key) ? null : r);\n  }\n  for (const r of rows) {\n    add(variants, r.lookalike, r);\n    if (r.skuKey) add(skus, r.skuKey, r);\n    const flags = bins.get(r.place) || 0;\n    bins.set(r.place, flags | (r.bin ? 1 : 2));\n  }\n  return { variants, skus, bins };\n}\n\nconst requests = requested.map(readRow);\nconst from = makeIndex(requests);\nconst to = makeIndex(observed.map(readRow));\n\nfunction compare(r) {\n  let other;\n  function report(status, reason, action) {\n    return {\n      json: {\n        requested_line: r.line, observed_line: other?.line ?? null,\n        sku: r.sku || null, handle: r.handle || null, location: r.location || null, bin: r.bin || null,\n        before: r.current ?? null, target: r.next ?? null, observed: other?.current ?? null,\n        status, reason, action\n      },\n      pairedItem: { item: 0 }\n    };\n  }\n  const invalid = reason => report('INVALID', reason, 'Review the source row and export All states again.');\n  const ambiguous = reason => report('AMBIGUOUS', reason, 'Verify the variant, SKU, location and bin in both files.');\n  if (r.issue) return invalid('REQUEST_' + r.issue);\n  if (r.next === undefined) return invalid('REQUEST_INVALID_OR_MISSING_TARGET');\n  if (r.next === null) {\n    return report('NO_REQUEST', 'BLANK_TARGET', 'No quantity was requested. Skip this row.');\n  }\n  if (r.current == null) return invalid('REQUEST_MISSING_OR_INVALID_BASELINE');\n  if (from.variants.get(r.lookalike) === null) return ambiguous('DUPLICATE_REQUEST_KEY');\n  if (to.variants.get(r.lookalike) === null) return ambiguous('DUPLICATE_OBSERVED_KEY');\n  if (r.skuKey && (from.skus.get(r.skuKey) === null || to.skus.get(r.skuKey) === null)) {\n    return ambiguous('SKU_COLLISION');\n  }\n  if ((from.bins.get(r.place) | to.bins.get(r.place)) === 3) {\n    return ambiguous('MIXED_BLANK_AND_NAMED_BINS');\n  }\n  const candidate = to.variants.get(r.lookalike);\n  if (!candidate) {\n    if (r.skuKey && to.skus.has(r.skuKey)) return ambiguous('SKU_POINTS_TO_DIFFERENT_VARIANT');\n    if (to.bins.has(r.place)) return ambiguous('BIN_NOT_CONFIRMED');\n    return report('MISSING', 'NO_OBSERVED_KEY', 'Check export scope and any changed identifiers. Never assume zero.');\n  }\n  if (candidate.issue) return invalid('OBSERVED_' + candidate.issue);\n  if (candidate.key !== r.key) return ambiguous('NEAR_MATCH_ONLY');\n  if (candidate.sku !== r.sku) return ambiguous('SKU_DISAGREES_OR_MISSING');\n  other = candidate;\n  if (other.pending) return invalid('OBSERVED_HAS_TARGET');\n  if (other.current == null) return invalid('OBSERVED_MISSING_OR_INVALID_COUNT');\n  if ([r.current, r.next, other.current].includes(NOT_STOCKED)) {\n    return report('NOT_STOCKED', 'NON_NUMERIC_STOCK_STATE', 'Verify stocking status at this location. This is not zero.');\n  }\n  if (other.current === r.next) {\n    return r.current === r.next\n      ? report('NO_CHANGE', 'ALREADY_AT_TARGET', 'No numerical change was necessary.')\n      : report('MATCH', 'OBSERVED_EQUALS_TARGET', 'No action. The snapshot agrees with the target.');\n  }\n  if (other.current === r.current) {\n    return report('UNCHANGED', 'OBSERVED_EQUALS_BASELINE', 'Check the import email and stock history before considering any update.');\n  }\n  return report('DIVERGED', 'OBSERVED_DIFFERS', 'Review sales, transfers and import timing. Do not automatically retry.');\n}\nreturn requests.map(compare);"
+      }
+    },
+    {
+      "id": "3f03c4b8-edaf-41e6-9a7a-109301262904",
+      "name": "Review stock differences",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1010,
+        180
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Sort review rows without changing the source record references.\nconst severity=['INVALID','AMBIGUOUS','DIVERGED','UNCHANGED','MISSING','NOT_STOCKED','NO_REQUEST','NO_CHANGE','MATCH'];\nreturn $input.all().map(({json:x},i)=>{\n  const numeric=typeof x.observed==='number' && typeof x.target==='number';\n  const delta=numeric?x.observed-x.target:null;\n  return {json:{\n    status:x.status, sku:x.sku, location:x.location, bin:x.bin, target:x.target,\n    observed:x.observed, difference:Number.isSafeInteger(delta)?delta:null, before:x.before,\n    next_check:x.action, reason:x.reason, requested_row:x.requested_line,\n    observed_row:x.observed_line, handle:x.handle\n  },pairedItem:{item:i}};\n}).sort((a,b)=>severity.indexOf(a.json.status)-severity.indexOf(b.json.status)||a.json.requested_row-b.json.requested_row);"
+      }
+    },
+    {
+      "id": "3f03c4b8-edaf-41e6-9a7a-109301262905",
+      "name": "Verify an inventory import",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -800,
+        -160
+      ],
+      "parameters": {
+        "content": "### How it works\n\nCheck the result of a Shopify inventory CSV import against a later export. Run a manual check by variant, location and bin. Open **Review stock differences** in Table view. In the example, SKU 0007 at Denver reached zero. At Austin, eight units remain against a target of twelve. The difference is minus four.\n\n### Setup\n\nUse JavaScript Code nodes. No credentials or store writes. In **Paste import and later export**, replace both fixed strings with English [Shopify All states](https://help.shopify.com/en/manual/inventory-and-locations/setup/inventory-csv) tables. Use the actual submitted rows for requested_csv and a fresh export for observed_csv. Choose the same locations.\n\nKeep Handle, Option 1 Value and all other applicable option values, Location, SKU, Bin name, On hand (current) and On hand (new). Leave new quantities empty on the fresh export. Keep the original count on requested rows. Use a header and commas, tabs or semicolons. Limit each table to 50,000 records and one million characters. Preserve leading zeros. Use fixed values. Only paste inventory data in a private workspace. Your n8n instance can retain inputs.\n\n### Customization\n\nTry changing the Austin observation to twelve. Check the original file and import email for skipped rows. Investigate duplicate keys and missing locations separately. An empty target requests no quantity change. A matching count cannot prove an import caused it. Review sales and transfers before acting. This check does not validate bin moves.",
+        "height": 1100,
+        "width": 660,
+        "color": 1
+      }
+    },
+    {
+      "id": "3f03c4b8-edaf-41e6-9a7a-109301262906",
+      "name": "Line up the two exports",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -20
+      ],
+      "parameters": {
+        "content": "## Keep the original headings\nUse the uploaded file and a fresh export from the same locations. Keep the column for the previous stock level.",
+        "height": 420,
+        "width": 740,
+        "color": 7
+      }
+    },
+    {
+      "id": "3f03c4b8-edaf-41e6-9a7a-109301262907",
+      "name": "Check anomalies",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        680,
+        -20
+      ],
+      "parameters": {
+        "content": "## Verify before acting\nRead differences as observed minus target. A later sale can change the observed count. Check import errors and stock movements before any correction.",
+        "height": 420,
+        "width": 530,
+        "color": 7
+      }
+    }
+  ],
+  "connections": {
+    "Run a manual check": {
+      "main": [
+        [
+          {
+            "node": "Paste import and later export",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paste import and later export": {
+      "main": [
+        [
+          {
+            "node": "Read inventory columns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read inventory columns": {
+      "main": [
+        [
+          {
+            "node": "Check bins and compare quantities",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check bins and compare quantities": {
+      "main": [
+        [
+          {
+            "node": "Review stock differences",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false
+  }
+}

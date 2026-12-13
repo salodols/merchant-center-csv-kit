@@ -22,3 +22,8 @@
 !starter.js
 !test.cjs
 !variant-option.html
+!n8n/
+!n8n/cart.json
+!n8n/stock.json
+!n8n/README.md
+!n8n/check.cjs
