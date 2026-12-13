@@ -27,3 +27,5 @@
 !n8n/stock.json
 !n8n/README.md
 !n8n/check.cjs
+!n8n/replay-stock.cjs
+!n8n/shopify-inventory-import.md

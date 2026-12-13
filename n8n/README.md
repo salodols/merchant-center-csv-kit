@@ -30,6 +30,8 @@ Rows represent supplied identifiers. They do not measure orders or conversions. 
 
 ## Inventory by location
 
+[Worked example: a total of 12 units hides two errors of four](shopify-inventory-import.md)
+
 [View stock.json](stock.json) · [Shopify inventory CSV instructions](https://help.shopify.com/en/manual/inventory-and-locations/setup/inventory-csv)
 
 An import summary may cover several stores. A count can be correct at one and wrong at another. Compare the submitted file with a later **All states** export for the same locations.
