@@ -1,0 +1,36 @@
+.compose{padding:clamp(34px,4vw,70px) 0}
+.compose h1{font-size:clamp(36px,4.7vw,65px);margin:10px 0 16px;overflow-wrap:anywhere}
+.compose .intro{max-width:825px}
+.editor,.story{display:grid;grid-template-columns:1fr .93fr}
+.editor{overflow:hidden;margin-top:27px}
+.inputs,.values{min-width:0;padding:clamp(18px,2.4vw,36px)}
+.inputs .exampleHead{padding:0 0 21px;background:none;color:#142e3f}
+.inputs h2{margin:0;font-size:26px;letter-spacing:-.04em}
+.inputs .text{font-size:14px}
+.pair{display:grid;grid-template-columns:1fr 1.1fr auto;gap:12px;align-items:end;margin:10px 0}
+.pair label{min-width:0;font-size:13px;color:#516976}
+input,textarea{width:100%;font-size:16px;display:block;margin:4px 0 0;padding:10px;border:1px solid #9dbbb5;color:#142e3f;background:white;border-radius:8px;font-weight:450;cursor:text}
+textarea{font-family:Consolas,monospace;resize:vertical}
+textarea:focus-visible{outline:3px solid #0073c3;outline-offset:3px}
+.inputs .line{margin:20px 0 10px;justify-content:space-between}
+.remove{font-size:23px;background:#eff5f3;color:#0f5a4c;border-radius:9px;min-width:41px;height:46px}
+.remove:hover{background:#ffedc8;color:#633507}
+.inputs small{font-size:13px;display:block;margin:8px 0}
+button:disabled{opacity:.5;cursor:default}
+.inputs details{border:none}
+.inputs summary{color:#00634f}
+.values{background:#192f40;color:white}
+.values pre{margin:9px 0 12px;border:1px solid #3c5968;font-size:16px;padding:13px;max-height:175px}
+.values .over{color:#a7f2de}
+.values h3{margin-top:19px;font-size:16px}
+.values button{border:none;color:#113e38;background:#a7f2de}
+.values button:hover{background:white}
+#copied,.caption{font-size:14px;color:#d4ede9}
+#copied:not(:empty){margin-top:10px}
+#invalid,#badCell{color:#ffdc94;overflow-wrap:anywhere;margin-top:18px}
+#badCell{color:#8f4319}
+.story{align-items:center;gap:5%;padding-bottom:30px}
+.story>div:first-child>p:not(.intro){margin-top:14px;color:#314f58}
+.story .detail p{margin-top:12px}
+@media(max-width:850px){.editor,.story{grid-template-columns:1fr}.story{gap:26px}.compose{max-width:620px}.inputs h2{font-size:22px}}
+@media(max-width:435px){.pair{gap:6px}.remove{min-width:34px}.inputs,.values{padding:16px}input{padding:10px 6px}.inputs .line{gap:6px}.compose h1{font-size:clamp(32px,9vw,38px)}.inputs .exampleHead{padding-bottom:5px}.inputs .text{font-size:13px}.values pre{font-size:14px}.story td{font-size:14px}.story th:first-child{padding-left:12px}}

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Merchant Center variant_option generator for CSV and Sheets | Variant Drift</title>
+<meta name="description" content="Build a variant_option cell for Google Merchant Center with capacity, finish or other product options. Parse a cell, escape punctuation and see exactly how to quote it in CSV.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="canonical" href="https://variant-drift-csv.gonzalodbruno.workers.dev/variant-option">
+<link rel="icon" type="image/svg+xml" href="logo.svg"><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="options.css">
+<script defer src="prepare.js"></script><script defer src="options.js"></script></head>
+<body><header><nav class="wrap"><a class="brand" href="index.html"><img width="35" height="35" alt="" src="logo.svg">Variant Drift</a><div class="navlinks"><a href="index.html#prepare">CSV tool</a><a href="#example">Example</a><a href="#plan">Pricing ↓</a></div></nav></header>
+<main>
+<section class="wrap compose">
+<div><span class="over">Google Merchant Center · Free tool</span>
+<h1>Build a variant_option cell</h1>
+<p class="intro">Selling a stand that holds three guitars or five? Enter what changes between products. Copy the result into the <code>variant_option</code> column of your feed.</p></div>
+<div class="card editor">
+<div class="inputs">
+<div class="exampleHead"><h2>Product options</h2><button class="text" id="reset">Reset example</button></div>
+<div id="items"></div>
+<p id="badPaste" role="alert" hidden></p>
+<div class="line"><button class="minor" id="add">+ Add option</button><small id="quota"></small></div>
+<details id="decode"><summary>Start from an existing cell</summary>
+<label for="source">Paste the value from Sheets</label>
+<textarea spellcheck="false" id="source" placeholder="capacity:5 guitars,finish:matte" rows="3" maxlength="33000" autocomplete="off"></textarea>
+<small>Use the cell contents without the outer CSV quotes. Reading the cell replaces the options above.</small>
+<button class="minor" id="parse">Read cell</button><p id="badCell" role="alert" hidden></p>
+</details>
+</div>
+<div class="values">
+<span class="over">Output · one product</span>
+<div id="output">
+<h3>For Google Sheets</h3>
+<pre id="resultCell" tabindex="0"></pre>
+<button class="minor" id="copy" aria-describedby="copied">Copy cell</button>
+<p id="copied" role="status"></p>
+<h3>For a comma-separated CSV</h3>
+<pre id="csv" tabindex="0"></pre>
+<p class="caption">Use the quoted field in a raw CSV file. A spreadsheet adds the CSV quotes for you when you export.</p>
+</div>
+<p id="invalid" role="status" hidden></p>
+</div>
+</div>
+<p class="hint">Everything you enter stays in this tab. The tool checks the cell format. It cannot verify the product details or predict approval.</p>
+<noscript>Turn on JavaScript to build or read a cell. The worked example below is also available without it.</noscript>
+</section>
+<section class="tool" id="example"><div class="wrap">
+<div class="story">
+<div><span class="over">Two exports · One change</span><h2>Where did the five-guitar stand go?</h2>
+<p class="intro">Both stands have a matte finish. After a CSV update, both show a capacity of three guitars. Checking the color and size alone would miss the change.</p>
+<p>The last good file still lists five guitars for ST05. Check the original product and the mapping for <strong>capacity</strong> before you edit the feed.</p>
+<div class="line"><a href="stand-previous.csv" download>Previous CSV ↓</a><a href="stand-current.csv" download>Current CSV ↓</a></div>
+</div>
+<div class="card audit"><div class="exampleHead"><span class="over">Guitar stands · Matte</span><span class="flag">1 new match</span></div>
+<table><thead><tr><th>SKU</th><th>Previous</th><th>Current</th></tr></thead><tbody>
+<tr><th>ST03</th><td>3 guitars</td><td>3 guitars</td></tr>
+<tr><th>ST05</th><td>5 guitars</td><td><span>3 guitars</span></td></tr>
+</tbody></table>
+<div class="detail"><div><strong>ST05 now matches ST03.</strong> The API reports <code>SAME_VARIANT</code> for the pair and <code>AXIS_CHANGED</code> for <code>option.capacity</code> on ST05.<p><a href="stand-report.json" download>Get this sample response ↓</a></p></div></div></div>
+</div>
+<details open><summary>How should I map these options from WooCommerce?</summary>
+<p>Keep the ID of each variation. Give all variations of the same stand the same <code>item_group_id</code> and <code>item_group_title</code>. Map capacity and finish into the cell above for each variation. Use the same option names for every sibling and give each a unique set of values. Match your product page and keep any required standard attributes.</p>
+<p>This is a feed preparation tool. Check which fields your exporter supports. The example files contain only the columns needed for this comparison.</p></details>
+<details><summary>Can I use several columns or punctuation?</summary>
+<p>You can repeat the <code>variant_option</code> column with one name and value per cell. In a combined cell, commas separate options and colons separate names from values. The builder escapes literal commas, colons and backslashes. For example, enter <code>12:1</code> in the value field and the cell will show <code>12\:1</code>.</p>
+<p>Use up to 30 pairs with up to 250 characters per name or value. The builder trims outside spaces and rejects repeated names, incomplete pairs, line breaks and formula-like prefixes in the first name.</p>
+<p><a href="https://support.google.com/merchants/answer/17085214?hl=en">Google’s variant option specification ↗</a> · <a href="https://support.google.com/merchants/answer/12158053?hl=en">Formatting rules ↗</a></p></details>
+<details open><summary>Can I check one SKU before paying?</summary>
+<p><a href="duplicate-variant.html">Try the free duplicate checker</a> with the current CSV and enter <code>ST05</code>. It compares one product with its siblings. The paid API compares exports across families to show which product changed.</p></details>
+</div></section>
+<section class="wrap price" id="plan"><div><span class="over">Recurring feed checks</span><h2>Find the SKU that changed before the next sync.</h2>
+<p><a href="index.html#prepare">Prepare two exports for free</a> and estimate how many requests a daily check would take. Send only the JSON you review to the paid endpoint. Each request accepts up to 150 rows per snapshot and 96 KiB of JSON in total.</p></div>
+<div class="card plan"><h3>Variant Drift API</h3><div class="dollars"><b>$9</b> USD per month</div><p>1,000 requests · Hard limit</p>
+<a class="btn" href="https://rapidapi.com/GonzaloDols/api/variant-drift/pricing">View subscription ↗</a>
+<p class="hint">RapidAPI includes 10 GB of bandwidth per billing cycle and charges the subscriber $1 per additional GB, prorated. <a href="https://docs.rapidapi.com/docs/connecting-to-an-api">Bandwidth details</a></p>
+</div></section></main>
+<footer><div class="wrap">Independent software developed with AI assistance. Unaffiliated with Google or WooCommerce.</div></footer>
+</body></html>

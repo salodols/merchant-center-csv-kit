@@ -1,0 +1,47 @@
+{
+  "current_count": 5,
+  "previous_count": 5,
+  "groups": 2,
+  "findings": [
+    {
+      "code": "SAME_VARIANT",
+      "group": "norte",
+      "ids": [
+        "NF-02",
+        "NF-03"
+      ],
+      "fields": [
+        "color",
+        "size"
+      ],
+      "status": "new"
+    },
+    {
+      "code": "MISSING_AXIS",
+      "group": "mar",
+      "ids": [
+        "MR-12"
+      ],
+      "fields": [
+        "color"
+      ],
+      "status": "existing"
+    },
+    {
+      "code": "AXIS_CHANGED",
+      "ids": [
+        "NF-03"
+      ],
+      "fields": [
+        "size"
+      ],
+      "group": "norte",
+      "status": "changed"
+    }
+  ],
+  "cleared": [],
+  "not_comparable": [],
+  "superseded": [],
+  "added_ids": [],
+  "removed_ids": []
+}

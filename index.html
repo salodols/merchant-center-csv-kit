@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare Google Shopping CSVs by product family | Variant Drift</title>
+<meta name="description" content="Compare two Google Shopping CSV files. Prepare JSON for changed product families, keep related variants together and check your RapidAPI quota before subscribing.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+
+<link rel="icon" type="image/svg+xml" href="logo.svg"><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="pick.css">
+<script defer src="prepare.js"></script><script defer src="starter.js"></script></head>
+<body><header><nav class="wrap"><a class="brand" href="#top"><img width="35" height="35" alt="" src="logo.svg">Variant Drift</a><div class="navlinks"><a href="#prepare">CSV tool</a><a href="https://rapidapi.com/GonzaloDols/api/variant-drift/tutorials/check-two-google-shopping-csv-feeds-for-duplicate-variants-before-a-sync">Tutorial</a><a href="https://rapidapi.com/GonzaloDols/api/variant-drift/pricing">Pricing ↗</a></div></nav></header>
+<main id="top">
+<section class="hero wrap">
+ <article><span class="over">Google Shopping · Feed checks</span>
+ <h1>Which variants changed?</h1>
+ <p class="intro">Compare your Google Shopping CSVs for free. Prepare just the product families that changed, then use the paid API to find duplicate variants and missing options.</p>
+ <div class="line"><a class="btn" href="#prepare">Prepare my CSVs <span>↓</span></a><a class="link" href="https://rapidapi.com/GonzaloDols/api/variant-drift">Explore the API ↗</a></div>
+ <p class="hint">Files stay in your browser. The optional API costs <a href="#plan">$9 per month plus excess bandwidth</a>.</p>
+ <p class="hint"><a href="duplicate-variant.html">Check one flagged SKU for duplicate variants free →</a></p>
+ </article>
+ <div class="card audit" aria-label="Interactive example with three fictional products">
+ <div class="exampleHead"><span class="over">Example · Blue tee</span><span id="flag" class="flag">1 new duplicate</span></div>
+ <table><thead><tr><th>SKU</th><th>Last size</th><th>New size</th></tr></thead><tbody>
+ <tr><th>NF-01</th><td>S</td><td>S</td></tr>
+ <tr><th>NF-02</th><td>M</td><td><span id="m1">M</span></td></tr>
+ <tr><th>NF-03</th><td>L</td><td><span id="m2">M</span></td></tr>
+ </tbody></table>
+ <div class="detail"><p aria-live="polite" id="cause"><strong>NF-03 changed from L to M.</strong> It now matches NF-02. Check the source size before you edit the feed.</p>
+ <button class="minor" id="simulate" type="button">Try restoring L</button></div>
+ </div>
+</section>
+<section class="tool" id="prepare">
+<div class="wrap"><span class="over">Free · Local conversion</span><h2>Check your batch size</h2>
+<p class="intro">Use one CSV or TSV for a full check. Add the previous export to compare both scopes before choosing what to download.</p>
+<div id="demos"><button class="text" id="sample">Try 5 example rows</button><button class="text" id="big">Try 5,000 rows with one size change →</button></div>
+<noscript>This converter needs JavaScript. You can also use the <a href="https://rapidapi.com/GonzaloDols/api/variant-drift/tutorials/check-two-google-shopping-csv-feeds-for-duplicate-variants-before-a-sync">Python tutorial</a>.</noscript>
+<section class="card build">
+<div class="columns">
+<div><label for="current">Current feed <small>Required</small></label><input id="current" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values"></div>
+<div><label for="previous">Previous feed <small>Optional</small></label><input id="previous" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values"></div></div>
+<p class="hint" id="state">UTF-8 · Comma, semicolon or tab · Up to 5,000 rows and 4 MiB per file</p>
+<div class="line"><button id="run" class="btn">Prepare JSON</button><button class="text" id="clear">Clear files</button></div>
+<p id="error" role="alert" hidden></p>
+<div id="result" hidden><div class="metrics" role="status"><div><strong id="rows"></strong>Current rows</div><div><strong id="before"></strong>Previous rows</div><div><strong id="count"></strong><span id="requestUnit">Requests per run</span></div></div>
+<p id="ignored"></p><p id="unmatched"></p>
+<fieldset id="pick" hidden><legend>What should go into the JSON?</legend>
+<div class="pairPick">
+<label><input type="radio" name="scope" id="fullSet" checked><span>Full feed<small id="fullStats"></small></span></label>
+<label><input type="radio" name="scope" id="changedOnly"><span>Changed families only<small id="changeStats"></small></span></label>
+</div></fieldset>
+<p class="hint" id="scopeHelp"></p>
+<div id="quota">
+<label for="runs">Runs per billing cycle <input id="runs" type="number" step="1" min="1" max="1000" inputmode="numeric" value="30" aria-describedby="forecast"></label>
+<div role="status"><strong id="budget"></strong><p id="forecast" class="hint"></p></div>
+</div>
+<div id="offer" hidden>
+<p><strong>Need an automated audit?</strong> The API reports new duplicates, missing options and which SKUs changed. Nothing is sent from this page.</p>
+<p class="hint">$9 USD per month for up to 1,000 requests. RapidAPI adds $1 per GB above 10 GB per billing cycle, prorated. <a href="https://docs.rapidapi.com/docs/connecting-to-an-api">Bandwidth details</a></p>
+<div class="line"><a class="btn" href="https://rapidapi.com/GonzaloDols/api/variant-drift/pricing">View $9 monthly plan ↗</a><a class="link" href="https://rapidapi.com/GonzaloDols/api/variant-drift/tutorials/check-two-google-shopping-csv-feeds-for-duplicate-variants-before-a-sync">See the API tutorial ↗</a></div>
+</div>
+<p id="eprel" hidden>Certification fields are omitted. <a href="https://variant-drift-csv.gonzalodbruno.workers.dev/eprel-code-check">Check EPREL codes in the online tool →</a></p>
+<div id="requestBlock"><div class="line"><label for="batch">Review a batch</label><select id="batch"></select><button class="minor" id="download">Download JSON</button><button type="button" class="text" id="downloadAll" hidden>Save all batches in one file</button></div>
+<pre id="preview" tabindex="0"></pre>
+<p class="hint">No file was sent and no API request was made. Inspect the JSON for any sensitive fields. The API only sees what you submit to RapidAPI separately.</p>
+</div>
+</div></section>
+<details><summary>Which families can I skip on the next run?</summary>
+<p>Keep the first audit as a baseline. To repeat a check, load the last complete export and the new one. Select <strong>Changed families only</strong>. If SKU-2 changes size, both shirts in its group travel together, including the matching shirt that stayed the same. A move between groups keeps both groups together.</p>
+<p>The 5,000-row demo has one changed pair. A full pass takes 34 requests and checking just that pair takes one. For 30 exports of this shape, one full baseline plus 29 one-pair updates would use 63 requests. Your count depends on group size, row length and how often your products change.</p>
+<p>Only supported fields affect selection. Row order and space normalization do not matter. A completely removed group is excluded from both modes. Keep complete exports and check removals separately. Run a full audit when you want to recheck old issues or change your export format.</p>
+<p>For custom options the converter keeps original batch boundaries to limit the size of reports. Each API report must fit 256 KiB. If a report is too long, split the export into smaller sets of complete families or shorten long option names consistently in both files.</p>
+<p>For a local command, extract the CSV kit and choose a new output folder each time. Inspect the manifest before sending anything. The command only prepares files.</p>
+<pre tabindex="0">node convert.cjs example-previous.csv example-current.csv updated --changes-only</pre>
+</details>
+<details><summary>What does the paid API return for the example?</summary>
+<p>For the five example rows, NF-03 changed size and now duplicates NF-02. MR-12 was already missing its color in the previous export. The API labels each finding so you can focus on the new duplicate first.</p>
+<p><a href="example-report.json" download>Download the sample response</a> · This is a fixed example. To check your own catalog, use the paid endpoint.</p>
+</details>
+<details><summary>Which columns should I include?</summary>
+<p>Use distinct column names except for repeated <code>variant_option</code> columns. Use one market, language, channel and feed label. Keep complete product families in each file. Include <code>id</code> as text, <code>item_group_id</code> for variants and every attribute that distinguishes your products. Missing dimensions can produce false matches.</p>
+<p>The converter reads <code>item_group_title</code>, <code>color</code>, <code>size</code>, <code>material</code>, <code>pattern</code>, <code>gender</code> and <code>age_group</code>. Use <a href="variant-option.html">variant_option</a> as one combined field or repeated columns with one pair each. Alternatively, use separate columns such as <code>option.RAM</code>. Choose one option format per file. Extra unrelated columns are discarded.</p>
+<p><a href="variant-option.html">Build a variant_option cell for Sheets or CSV →</a></p>
+<p>Example for a size and color feed. <a href="example-current.csv" download>Current CSV</a> · <a href="example-previous.csv" download>Previous CSV</a></p>
+</details>
+<details><summary>What stays on my device?</summary><p>File handling takes place inside this page. The converter reads your files into memory, makes no external calls and stores no catalog on a server. No analytics, cookies or API credentials are required by the converter. The hosting provider handles normal page requests. Use only public catalog attributes. Close the tab to release the selected files.</p></details>
+</div></section>
+<section class="wrap price" id="plan"><div><span class="over">Paid · Automated checks</span><h2>Check each export before it goes live.</h2>
+<p>Send the JSON to <code>POST /v1/audit</code> through RapidAPI. Track new duplicate variants, missing attributes and changes to individual SKUs. The API reports findings and leaves your store untouched.</p>
+<p>Each request accepts up to 150 rows per snapshot and 96 KiB of JSON. Groups linked by a changing ID stay together. The converter flags families too large for one request.</p></div>
+<div class="card plan"><h3>Variant Drift API</h3><div class="dollars"><b>$9</b> USD per month</div><p>1,000 requests · Hard limit</p>
+<a class="btn" href="https://rapidapi.com/GonzaloDols/api/variant-drift/pricing">View subscription ↗</a>
+<p class="hint">RapidAPI includes 10 GB of bandwidth per billing cycle and charges the subscriber $1 per additional GB, prorated. <a href="https://docs.rapidapi.com/docs/connecting-to-an-api">Bandwidth details</a></p>
+</div></section></main>
+<footer><div class="wrap">Independent software developed with AI assistance. Unaffiliated with Google. Checks cannot predict product approval.</div></footer>
+</body></html>

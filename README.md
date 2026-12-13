@@ -1,0 +1,58 @@
+# Merchant Center CSV kit
+
+Find the products that match one flagged ID, or split a pair of feed exports into JSON batches without breaking a product family across requests. This project runs locally. No installation, account, subscription or API key is needed for either operation.
+
+[Try the single-ID check](https://variant-drift-csv.gonzalodbruno.workers.dev/duplicate-variant) · [Try the batch converter](https://variant-drift-csv.gonzalodbruno.workers.dev/)
+
+## Inspect one product in a browser
+
+1. Extract the entire folder and open `duplicate-variant.html` in a recent desktop browser. Choose **Try a duplicate**. The second medium blue shirt has the same size and color as the first.
+2. Select `example-current.csv`, enter `MR-12` and check that ID. A sibling has a color. This product has none. Supply the actual color from the source catalog before drawing conclusions.
+3. For real cases, include all siblings in your current export. Retain leading zeros in product IDs. If your browser restricts local scripts, open a terminal in the extracted folder, run `python -m http.server 8123 --bind 127.0.0.1` and visit [the local copy](http://127.0.0.1:8123/duplicate-variant.html). Stop that server with Ctrl+C when finished.
+
+## Prepare a complete comparison
+
+Open `index.html`. Choose a current CSV and optionally an earlier one. Inspect the request estimate, review each batch and download the compact JSON. The browser excludes rows from entire groups that disappeared and shows their count. A missing group can mean either a removal or an incomplete export.
+
+For larger exports use the command line with Node.js 20 or newer. No packages to install.
+
+```sh
+node convert.cjs example-previous.csv example-current.csv my-comparison
+node test.cjs
+```
+
+Choose a **new output folder**. The script will never replace an existing folder. Use a single dash in place of the previous file to build current-only requests. Each JSON file contains at most 150 rows per snapshot and fits in 96 KiB. Check the local manifest for excluded IDs and ignored columns. Do not send the manifest to an API. All of these files may contain business information, so keep them out of public repositories.
+
+## Prepare only changed families
+
+Use a full audit as the initial baseline. For updates, compare consecutive complete exports with the same scope. In the browser select **Changed families only**, or run this command from the extracted kit.
+
+~~~sh
+node convert.cjs example-previous.csv example-current.csv updated --changes-only
+~~~
+
+The example selects all three NORTE shirts. The unchanged MAR family stays out, including its pre-existing missing color. In the browser, try the 5,000-row example to see a 34-request full feed fall to one request when just a pair is affected. Results vary with the data. A moved or reused ID connects all related families. If nothing has changed, the output folder contains only manifest.json. Do not send an empty batch.
+
+Selection ignores row order, column order, option order and changes to ignored columns. Check the manifest for entire families missing from the new export. Their IDs appear in previousOnlyIds and are excluded from both modes. Each connected family must fit the limits before filtering. Keep a copy of the complete original feeds for future runs. The tool does not store a baseline for you.
+
+Files containing custom option values keep their original batch boundaries. The API limits reports to 256 KiB. If a report is too large, split the input into smaller complete families or shorten long option names consistently across both files.
+
+## Input and matching rules
+
+- UTF-8 CSV or TSV. Comma, semicolon and tab delimiters are accepted. Each file may contain up to 5,000 products and 4 MiB.
+- Include `id`, `item_group_id` and all relevant fields from `size`, `color`, `pattern`, `material`, `age_group`, `gender` and `item_group_title`. Use the variant_option cell builder in `variant-option.html`. The kit reads both combined and repeated variant_option columns. Alternatively, split options into separate columns such as `option.RAM` and `option.SSD`.
+- Export one language, market, channel and feed label at a time. The checker treats group IDs as case-insensitive. Product IDs and values retain their case. Spaces are trimmed and collapsed during comparisons.
+- Check every ignored column. Omitting a distinguishing option may create a false match. A match does not establish that Google will reject your item.
+- The converter keeps products linked by group or ID in the same request, including a product that changed groups. Very large linked families cause an error. Reconsider the grouping or remove irrelevant fields before trying again.
+
+## Optional automation
+
+[Variant Drift on RapidAPI](https://rapidapi.com/GonzaloDols/api/variant-drift) compares a complete JSON batch and separates changed fields, new collisions and existing issues. The API is a separate paid service. The kit never calls it. [See the example and instructions](https://rapidapi.com/GonzaloDols/api/variant-drift/tutorials/check-two-google-shopping-csv-feeds-for-duplicate-variants-before-a-sync).
+
+The [subscription](https://rapidapi.com/GonzaloDols/api/variant-drift/pricing) costs 9 USD per month and stops at 1,000 requests. RapidAPI provides 10 GB of bandwidth per billing cycle and charges the subscriber 1 USD per additional GB, prorated. Review [the bandwidth rules](https://docs.rapidapi.com/docs/connecting-to-an-api) before subscribing. Submit public catalog attributes only.
+
+## License and AI disclosure
+
+The local converter, browser tools, sample data, tests and documentation are available under the [MIT License](LICENSE). The paid Variant Drift service and its server code are separate. No subscription is needed to run this repository.
+
+OpenAI Codex wrote the JavaScript, HTML, CSS, tests and documentation, constructed the sample catalogs and created the SVG artwork. The example reports use fictional products. No customer data is included. This project is independent of Google. The local tools process the files on your device. External links open websites only when you follow them.

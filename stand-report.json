@@ -1,0 +1,36 @@
+{
+  "current_count": 2,
+  "previous_count": 2,
+  "groups": 1,
+  "findings": [
+    {
+      "code": "SAME_VARIANT",
+      "group": "oak",
+      "ids": [
+        "ST03",
+        "ST05"
+      ],
+      "fields": [
+        "option.capacity",
+        "option.finish"
+      ],
+      "status": "new"
+    },
+    {
+      "code": "AXIS_CHANGED",
+      "ids": [
+        "ST05"
+      ],
+      "fields": [
+        "option.capacity"
+      ],
+      "group": "oak",
+      "status": "changed"
+    }
+  ],
+  "cleared": [],
+  "not_comparable": [],
+  "superseded": [],
+  "added_ids": [],
+  "removed_ids": []
+}

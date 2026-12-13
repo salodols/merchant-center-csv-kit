@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duplicate variant in Google Merchant Center? Check one SKU | Variant Drift</title>
+<meta name="description" content="Find the IDs that match a flagged SKU in your Google Shopping feed. Compare color, size and other options locally, then see which variant values are missing.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+
+<link rel="icon" type="image/svg+xml" href="logo.svg"><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="sku.css">
+<script defer src="prepare.js"></script><script defer src="sku.js"></script></head>
+<body><header><nav class="wrap"><a class="brand" href="index.html"><img width="35" height="35" alt="" src="logo.svg">Variant Drift</a><div class="navlinks"><a href="#how">How it works</a><a href="index.html#prepare">Prepare CSVs</a><a href="https://rapidapi.com/GonzaloDols/api/variant-drift/pricing">Pricing ↗</a></div></nav></header>
+<main>
+<section class="wrap hero">
+ <article><span class="over">Free SKU check · Google Shopping</span>
+ <h1>Which variants match this SKU?</h1>
+ <p class="intro">If Merchant Center shows “Duplicate variant”, look for another ID with the same options in the same product family. Start with one flagged ID from your feed.</p>
+ <div class="line"><button class="minor" id="sample">Try a duplicate</button><button class="text" id="missing">Try a missing color</button></div>
+ </article>
+ <section class="card build">
+ <noscript>Enable JavaScript to run the check locally.</noscript>
+ <label for="feed">Current product feed</label>
+ <input id="feed" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values">
+ <p class="hint">UTF-8 CSV or TSV · Up to 4 MiB and 5,000 rows. Include the <strong>whole family</strong> with its product options.</p>
+ <label class="sku" for="sku">Product ID <small>Exact, case-sensitive</small></label>
+ <input type="text" id="sku" maxlength="160" placeholder="e.g. NF-03" autocomplete="off" spellcheck="false">
+ <p class="hint" id="mode">Your file stays in this tab. No sign-in or API key needed.</p>
+ <div class="line"><button class="btn" id="run">Check this ID ↓</button><button class="text" id="clear">Clear</button></div>
+ <p role="alert" id="error" hidden></p>
+ </section>
+</section>
+<section class="tool" id="results" hidden>
+ <div class="wrap">
+ <span id="tag" class="over"></span>
+ <h2 tabindex="-1" id="verdict"></h2>
+ <p class="intro" id="reason"></p>
+ <p id="ignored"></p>
+ <div id="matrix" class="card" role="region" aria-label="Comparison of options by product ID" tabindex="0"></div>
+ <p class="hint" id="key"></p>
+ <div id="next"></div>
+ <div class="line"><a class="btn" href="index.html#prepare">Compare two feeds with the API ↗</a><a class="link" href="https://rapidapi.com/GonzaloDols/api/variant-drift/tutorials/check-two-google-shopping-csv-feeds-for-duplicate-variants-before-a-sync">See a worked example ↗</a></div>
+ <p class="hint">Free CSV preparation. Automated checks cost $9 USD/month for up to 1,000 requests. RapidAPI includes 10 GB per billing cycle and charges $1 per additional GB, prorated. <a href="https://rapidapi.com/GonzaloDols/api/variant-drift/pricing">View plan</a></p>
+ </div>
+</section>
+<section id="how" class="wrap guide">
+ <span class="over">Google Merchant Center · Troubleshooting</span>
+ <h2>How to trace a duplicate variant</h2>
+ <div class="steps">
+ <article><h3>1. Find the family</h3><p>Match the flagged ID to the <code>id</code> in your source feed. Export all rows with the same <code>item_group_id</code> for one market, channel, language and feed label. The issue report alone may leave out the other item.</p></article>
+ <article><h3>2. Compare the options</h3><p>Imagine two blue shirts, both size M. Check size, color, pattern, material, gender, age group and any custom options. If the second shirt is actually L, correct the source mapping and compare again. Keep the true sizes if both shirts are M.</p></article>
+ <article><h3>3. Check what’s missing</h3><p>A blank color on one row can hide a difference. Supply the real value from the product page or catalog. If the two IDs describe one offer, review which record belongs in your feed before you change any IDs.</p></article>
+ </div>
+ <details open><summary>Which columns does the checker use?</summary>
+ <p>Include <code>id</code>, <code>item_group_id</code> and every distinguishing column. Supported names include <code>size</code>, <code>color</code>, <code>material</code>, <code>pattern</code>, <code>age_group</code>, <code>gender</code> and <a href="variant-option.html">variant_option</a>. Use one combined cell or repeated columns with one pair each. You can also use separate columns such as <code>option.RAM</code> instead. Use a comma, semicolon or tab between columns. <a href="example-current.csv" download>Download the sample CSV</a>.</p></details>
+ <details><summary>What can the free check miss?</summary>
+ <p>It compares one ID against siblings in the same current export. It trims and collapses whitespace. Group names ignore case. IDs and option values keep their case. Only fully populated combinations are matched. Omitted dimensions, omitted siblings, synonyms and differences in spelling can change the result. A family must fit the limit of 150 rows and 96 KiB of compact JSON. This tool cannot check your actual Merchant Center settings or predict approval.</p></details>
+ <details><summary>How can I tell which row changed?</summary><p>The free check sees only the current file. Use the <a href="index.html#prepare">CSV converter</a> with a previous export to prepare a two-snapshot request. The paid API reports new and existing collisions as well as which fields changed. Neither tool modifies the source feed.</p></details>
+ <p class="sources">Google’s guides to <a href="https://support.google.com/merchants/answer/12471680?hl=en">duplicate variants</a> and <a href="https://support.google.com/merchants/answer/15090496?hl=en">missing attribute values for grouped variants</a>.</p>
+ </section></main>
+<footer><div class="wrap">Independent software developed with AI assistance. Unaffiliated with Google. Files are read in this page only. The host processes normal page requests.</div></footer>
+</body></html>
