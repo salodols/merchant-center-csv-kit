@@ -28,6 +28,14 @@ In **Paste sold IDs and catalog** supply a single `item_id` column in `cart_csv`
 
 Rows represent supplied identifiers. They do not measure orders or conversions. A current export cannot tell you what was available when a customer paid. Verify the linked account, the purchase payload and the historical product. Keep existing feed IDs stable while you investigate.
 
+### Did the warning go away because the ID was fixed?
+
+[Open the Cart Lens sample report](https://cart-lens-kit.gonzalodbruno.workers.dev/) and find `COAT`. The catalog has `COAT-NAVY` and `COAT-PINE`. If nobody buys a coat next week, the next alert could omit `COAT` even though the catalog still has no exact match.
+
+Keep the previous list. Compare it with the next alert and a fresh catalog from the same market. For an ID that disappeared, check the next actual purchase against the variant on the order. The sample uses fictional sales and takes no setup.
+
+The free workflow above checks one set of sold IDs. For repeated reviews, the optional Cart Lens kit ($9 once) includes a separate offline tool to compare two lists, a CSV export and printable reports. The sample links to the kit in the marketplace.
+
 ## Inventory by location
 
 [Worked example: a total of 12 units hides two errors of four](shopify-inventory-import.md)
@@ -57,4 +65,4 @@ Both workflows were imported and executed in local n8n 2.49.9 on Windows. The ex
 
 With Node.js 20 or later, run `node n8n/check.cjs` from the repository root to replay the examples offline. The script checks the fingerprints of the two supplied files before running their JavaScript. No dependencies are required.
 
-OpenAI Codex created the workflows, fixtures and tests. [MIT license](../LICENSE).
+[MIT license](../LICENSE).

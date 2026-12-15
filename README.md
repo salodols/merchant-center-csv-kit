@@ -8,7 +8,7 @@ Find the products that match one flagged ID, or split a pair of feed exports int
 
 | What happened? | First check | Sample result |
 |---|---|---|
-| Google Ads reports sold item IDs that it can't match to Merchant Center | [Compare the cart and the feed](n8n/README.md#sold-item-ids) | One SKU points to two offers. Another ID differs only by case. |
+| Google Ads reports sold item IDs that it can't match to Merchant Center | [Compare the cart and the feed](n8n/README.md#sold-item-ids) | [Open a 10-ID sample report](https://cart-lens-kit.gonzalodbruno.workers.dev/). Look for `COAT`. Two variants share the same group. |
 | Shopify reports a successful CSV import, but a location has the wrong count | [Check the stock at each location](n8n/README.md#inventory-by-location) | One location correctly reached zero. Another is four units short. |
 
 These two optional n8n workflows each include a synthetic example. Each runs manually without store access, credentials or a subscription. They never write to your store. [Read the privacy and setup notes before pasting data](n8n/README.md).
@@ -60,8 +60,8 @@ Files containing custom option values keep their original batch boundaries. The 
 
 The [subscription](https://rapidapi.com/GonzaloDols/api/variant-drift/pricing) costs 9 USD per month and stops at 1,000 requests. RapidAPI provides 10 GB of bandwidth per billing cycle and charges the subscriber 1 USD per additional GB, prorated. Review [the bandwidth rules](https://docs.rapidapi.com/docs/connecting-to-an-api) before subscribing. Submit public catalog attributes only.
 
-## License and AI disclosure
+## License and scope
 
 The local converter, browser tools, sample data, tests and documentation are available under the [MIT License](LICENSE). The paid Variant Drift service and its server code are separate. No subscription is needed to run this repository.
 
-OpenAI Codex wrote the JavaScript, HTML, CSS, n8n workflows, tests and documentation, constructed the sample catalogs and created the SVG artwork. The example reports use fictional products. No customer data is included. This project is independent of Google, Shopify and n8n. The browser and command line tools process files on your device. The optional workflows run in your n8n instance. External links open websites only when you follow them.
+The example reports use fictional products. No customer data is included. This project is independent of Google, Shopify and n8n. The browser and command line tools process files on your device. The optional workflows run in your n8n instance. External links open websites only when you follow them.
