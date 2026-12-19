@@ -4,6 +4,8 @@ Find the products that match one flagged ID, or split a pair of feed exports int
 
 [Try the single-ID check](https://variant-drift-csv.gonzalodbruno.workers.dev/duplicate-variant) · [Try the batch converter](https://variant-drift-csv.gonzalodbruno.workers.dev/)
 
+[Compare two CSV exports in n8n](#optional-automation) · See a missing family or a size change before the next feed sync.
+
 ## Investigate a checkout or stock warning
 
 | What happened? | First check | Sample result |
@@ -55,6 +57,10 @@ Files containing custom option values keep their original batch boundaries. The 
 - The converter keeps products linked by group or ID in the same request, including a product that changed groups. Very large linked families cause an error. Reconsider the grouping or remove irrelevant fields before trying again.
 
 ## Optional automation
+
+If your n8n workflow already receives product exports, [try the separate CSV sub-workflow and its example](https://variant-drift-csv.gonzalodbruno.workers.dev/n8n-product-feed#auto). The free path compares up to 5,000 grouped variants per file in your instance. A size change on `NF-03` returns `ready` and keeps all three siblings together. Remove the `MAR` family instead and the workflow returns `membership_changed` with the missing IDs. Neither result authorizes a sync.
+
+Paid mode is off by default. It requires a subscription, a private header credential and an explicit change inside the check. Once enabled, each eligible run sends one request with the affected product families. If the IDs differ, the columns need review or the changed families exceed 150 products on either side or 96 KiB, it sends nothing. Supply your own trusted baseline and handle errors in the parent workflow.
 
 [Variant Drift on RapidAPI](https://rapidapi.com/GonzaloDols/api/variant-drift) compares a complete JSON batch and separates changed fields, new collisions and existing issues. The API is a separate paid service. The kit never calls it. [See the example and instructions](https://rapidapi.com/GonzaloDols/api/variant-drift/tutorials/check-two-google-shopping-csv-feeds-for-duplicate-variants-before-a-sync).
 
