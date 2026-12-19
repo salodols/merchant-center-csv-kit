@@ -65,7 +65,11 @@ Of the eleven submitted rows, two align, four differ, four cannot be compared an
 
 ## If you need a report to share
 
-The workflow above is free under the MIT license. To see the same eleven records grouped for an operations team, [open the sample report](https://stockproof-kit.gonzalodbruno.workers.dev/). Look under **Equal totals hide differences** for the two mug rows.
+The workflow above is free under the MIT license. [Open the sample report](https://stockproof-kit.gonzalodbruno.workers.dev/) to see all eleven rows grouped for review.
+
+[Go straight to the two mug rows](https://stockproof-kit.gonzalodbruno.workers.dev/#differences). Austin is record 12 in the request and 11 in the export. Denver is 11 in the request and 12 in the export. Both locations use bin D02, so matching by SKU and bin alone would mix them up.
+
+To try the same example without n8n, [open the free two-location check](https://variant-drift-csv.gonzalodbruno.workers.dev/shopify-inventory-import-check#check). Change both **Fresh** counts to **6**. The total stays at 12 and both locations now match. Select **Restore example** to bring the two discrepancies back.
 
 I also sell [Stockproof for $15](https://automationworkflows.io/product/stockproof-shopify-inventory-check-by-location-for-n8n). It adds an offline CSV file picker, an offset check and a printable report with an exception list. It accepts English All states files up to 5,000 records and 1 MB each. The free workflow here accepts up to 50,000 records within its text limit.
 
