@@ -65,6 +65,8 @@ Of the eleven submitted rows, two align, four differ, four cannot be compared an
 
 ## If you need a report to share
 
+Need a paper recount slip for one item? [Download the one-page PDF workflow](../stock-pdf/README.md). Enter the expected and physical counts manually. This separate example needs a private Gotenberg service and sends the generated HTML there. It runs independently of the CSV check.
+
 The workflow above is free under the MIT license. [Open the sample report](https://stockproof-kit.gonzalodbruno.workers.dev/) to see all eleven rows grouped for review.
 
 [Go straight to the two mug rows](https://stockproof-kit.gonzalodbruno.workers.dev/#differences). Austin is record 12 in the request and 11 in the export. Denver is 11 in the request and 12 in the export. Both locations use bin D02, so matching by SKU and bin alone would mix them up.
