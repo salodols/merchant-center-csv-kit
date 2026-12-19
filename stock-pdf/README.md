@@ -10,6 +10,8 @@ You need your own n8n and a Gotenberg service reachable from it. The sample uses
 
 The [two CSV checks](../n8n/README.md) run independently. This separate example makes an HTTP request with the generated HTML to your converter. It has no store credentials and no schedule. You can inspect the complete HTML before sending it.
 
+[Estimate n8n hosting costs](https://variant-drift-csv.gonzalodbruno.workers.dev/n8n-hosting-cost) before starting a new server. The calculator includes a link that can earn me a commission. For a three-service project, include the memory and CPU of the converter and database as well as the editor. The default example describes a different setup.
+
 ## Get the PDF
 
 1. Save the linked JSON file. If it opens as text, save it with a `.json` extension.
@@ -24,6 +26,12 @@ Open **Edit the two counts** to change the two whole numbers. Keep the keys `exp
 | 36 | 31 | −5 | Recount |
 | 0 | 0 | 0 | The counts agree |
 | 1 | 13 | +12 | Recount |
+
+## When the total looks right
+
+A count of twelve can hide two errors. If one location has two extra units and another is missing two, a single total will show zero difference. [See the two affected rows](https://stockproof-kit.gonzalodbruno.workers.dev/#differences) and compare the location names.
+
+My separate [Stockproof kit ($15)](https://automationworkflows.io/product/stockproof-shopify-inventory-check-by-location-for-n8n) checks two Shopify inventory CSVs by location and prepares a printable list of exceptions. The sample above is enough for a single manual count.
 
 ## What the converter receives
 
