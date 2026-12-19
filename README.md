@@ -4,7 +4,7 @@ Find the products that match one flagged ID, or split a pair of feed exports int
 
 [Try the single-ID check](https://variant-drift-csv.gonzalodbruno.workers.dev/duplicate-variant) · [Try the batch converter](https://variant-drift-csv.gonzalodbruno.workers.dev/)
 
-[Compare two CSV exports in n8n](#optional-automation) · Choose the Google Shopping or Shopify workflow for your files.
+**Two exports to compare in n8n?** Download the [Shopify Products ZIP](https://github.com/salodols/merchant-center-csv-kit/releases/download/n8n-v1.0.0/Shopify-n8n.zip) or the [Google Shopping ZIP](https://github.com/salodols/merchant-center-csv-kit/releases/download/n8n-v1.0.0/Google-Shopping-n8n.zip). Each includes a pair of sample CSVs, a manual test and the check it calls. [Setup and optional API costs](#optional-automation).
 
 [Check Shopify size swaps](https://variant-drift-csv.gonzalodbruno.workers.dev/shopify-variant-changes) · The same three sizes can still be in the file after two of them have switched SKUs.
 
