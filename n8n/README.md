@@ -32,7 +32,40 @@ Rows represent supplied identifiers. They do not measure orders or conversions. 
 
 [Open the Cart Lens sample report](https://cart-lens-kit.gonzalodbruno.workers.dev/) and find `COAT`. The catalog has `COAT-NAVY` and `COAT-PINE`. If nobody buys a coat next week, the next alert could omit `COAT` even though the catalog still has no exact match.
 
-Keep the previous list. Compare it with the next alert and a fresh catalog from the same market. For an ID that disappeared, check the next actual purchase against the variant on the order. The sample uses fictional sales and takes no setup.
+[Compare two alerts side by side](https://cart-lens-kit.gonzalodbruno.workers.dev/#recheck). In this separate example, the new list has two IDs. Both are in today's feed. Can you close the earlier alert?
+
+You can reproduce the check in the free workflow. Keep this same fictional `feed_csv` for both runs.
+
+```csv
+id
+000728
+COAT-NAVY
+MUG-BLUE
+TEA-ORCHID
+```
+
+**First run.** Paste this earlier list into `cart_csv`. Two of the four distinct IDs come back as `unmatched`. The two mug rows count as one ID.
+
+```csv
+item_id
+000728
+MUG-BLUE
+MUG-BLUE
+COAT
+GIFT-404
+```
+
+**Second run.** Replace only `cart_csv` with the newer list.
+
+```csv
+item_id
+MUG-BLUE
+TEA-ORCHID
+```
+
+Both rows now say `exact`. But neither `COAT` nor `GIFT-404` was tested in the second run. Keep both open until you verify the original orders, the catalog used at purchase time and the next sale of each variant. Keep `000728` as text so the two leading zeros survive.
+
+If the same item sells in multiple countries, [try the two-market Shopify example](https://variant-drift-csv.gonzalodbruno.workers.dev/sold-item-id#shopify). Select **Fixed ES**, then **By market**. Only use country-prefixed IDs when they match your actual feed. The exercise is free and the page includes a disclosed affiliate link.
 
 The free workflow above checks one set of sold IDs. For repeated reviews, the optional Cart Lens kit ($9 once) includes a separate offline tool to compare two lists, a CSV export and printable reports. The sample links to the kit in the marketplace.
 
