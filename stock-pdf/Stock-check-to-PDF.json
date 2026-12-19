@@ -1,0 +1,250 @@
+{
+  "name": "Stock count to PDF with private Gotenberg",
+  "active": false,
+  "nodes": [
+    {
+      "id": "4c8cd10a-eacb-56e5-a35b-e20586241c70",
+      "name": "Start a sample",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        80
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "59ed66a2-60d2-51d7-8dfc-f878c58dce14",
+      "name": "Edit the two counts",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        232,
+        80
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"expected\": 36,\n  \"counted\": 31\n}",
+        "options": {}
+      }
+    },
+    {
+      "id": "39536389-8478-5191-8ae4-388c8c7c7a06",
+      "name": "Lay out a stock check",
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        470,
+        80
+      ],
+      "parameters": {
+        "operation": "generateHtmlTemplate",
+        "html": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Stock check · 0172</title>\n<style>\n@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;color:#142936;background:#fff;font:12pt/1.45 Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}\nmain{width:210mm;padding:20mm 19mm}header,footer,.line{display:flex;align-items:baseline;justify-content:space-between}\nheader,footer{font:bold 9pt/1.35 Arial,sans-serif;letter-spacing:1.9px;text-transform:uppercase;border-top:2pt solid;padding-top:4mm}\nfooter{border-width:.7pt;color:#405966;letter-spacing:1px;margin-top:16mm}\nh1{font:normal 45pt/1 Georgia,serif;letter-spacing:-1.6pt;margin:19mm 0 3mm}\n.sub{margin:0 0 15mm;color:#405966}.result{padding:9mm;background:#113e43;color:#fff;break-inside:avoid}\n.cap{font:bold 9pt/1.4 Arial,sans-serif;letter-spacing:1.7px;text-transform:uppercase}\n.num{font:normal 48pt/1.2 Georgia,serif;color:#b5edcb;margin:2mm 0}.note{font-size:11pt}\n.line{border-bottom:.6pt solid #b2c4c6;padding:5mm 0}.line b{font-size:15pt;font-variant-numeric:tabular-nums}\nh2{font:normal 19pt/1.1 Georgia,serif;margin:13mm 0 3mm}p{margin:0;max-width:151mm}.label{color:#1b674f}\n</style></head>\n<body><main>\n<header><span>Inventory / 01</span><span class=\"label\">Sample data</span></header>\n<h1>Cycle count</h1>\n<p class=\"sub\">Display rack &nbsp; / &nbsp; Linen tote &nbsp; / &nbsp; SKU 0172</p>\n<div class=\"result\"><div class=\"cap\">Counted minus expected</div>\n<div class=\"num\">{{ Number($json.counted) - Number($json.expected) }} units</div>\n<div class=\"note\">{{ Number($json.counted) === Number($json.expected) ? 'The counts agree.' : 'Recount this item before you adjust stock.' }}</div></div>\n<div class=\"line\"><span>Expected stock</span><b>{{ Number($json.expected) }}</b></div>\n<div class=\"line\"><span>Physical count</span><b>{{ Number($json.counted) }}</b></div>\n<h2>How to read this check</h2>\n<p>A negative result means fewer units were counted than expected. A positive result means more were counted. Check recent receipts, transfers and returns before changing the recorded quantity.</p>\n<footer><span>Read-only example · No inventory updated</span><span>1 / 1</span></footer>\n</main></body></html>"
+      }
+    },
+    {
+      "id": "8393654d-5c2f-55cf-9de9-763545e95761",
+      "name": "Encode HTML",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        700,
+        80
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "13b06aca-273d-4822-bcf6-6b0e02841f11",
+              "name": "document",
+              "type": "string",
+              "value": "={{ $json.html.base64Encode() }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "2e9bb65b-bb27-57a3-8452-228cad1a24fa",
+      "name": "Create index.html",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        930,
+        80
+      ],
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "document",
+        "binaryPropertyName": "data",
+        "options": {
+          "fileName": "index.html",
+          "mimeType": "text/html"
+        }
+      }
+    },
+    {
+      "id": "be1bee3e-7391-52e0-a918-5a0b715f42c2",
+      "name": "Download the PDF",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1160,
+        80
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://gotenberg.railway.internal:3000/forms/chromium/convert/html",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "files",
+              "inputDataFieldName": "data"
+            },
+            {
+              "parameterType": "formData",
+              "name": "printBackground",
+              "value": "true"
+            },
+            {
+              "parameterType": "formData",
+              "name": "preferCssPageSize",
+              "value": "true"
+            },
+            {
+              "parameterType": "formData",
+              "name": "marginTop",
+              "value": "0"
+            },
+            {
+              "parameterType": "formData",
+              "name": "marginBottom",
+              "value": "0"
+            },
+            {
+              "parameterType": "formData",
+              "name": "marginLeft",
+              "value": "0"
+            },
+            {
+              "parameterType": "formData",
+              "name": "marginRight",
+              "value": "0"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 40000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "87096048-c87c-55dd-be4c-02d05cfb4731",
+      "name": "Try the example",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -45,
+        -209
+      ],
+      "parameters": {
+        "width": 663,
+        "height": 205,
+        "color": 4,
+        "content": "## From a stock count to a PDF\nRun manually inside the Railway project that hosts both services. The example uses fictional counts for a single item. It never writes to a store.\n\nChange the two whole numbers in **Edit the two counts**. The first run should show **−5 units**."
+      }
+    },
+    {
+      "id": "078cc615-2266-599d-96a0-0089260502eb",
+      "name": "Where to find the file",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        670,
+        -209
+      ],
+      "parameters": {
+        "width": 700,
+        "height": 205,
+        "color": 5,
+        "content": "## View the result\nOpen **Download the PDF**, then **Binary**. View or download the file.\n\nOnly the HTML travels to the private converter. Use self-contained HTML. Keep the service named **gotenberg** and the port at **3000**, or update the last node. The workflow has no schedule."
+      }
+    }
+  ],
+  "connections": {
+    "Start a sample": {
+      "main": [
+        [
+          {
+            "node": "Edit the two counts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit the two counts": {
+      "main": [
+        [
+          {
+            "node": "Lay out a stock check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lay out a stock check": {
+      "main": [
+        [
+          {
+            "node": "Encode HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Encode HTML": {
+      "main": [
+        [
+          {
+            "node": "Create index.html",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create index.html": {
+      "main": [
+        [
+          {
+            "node": "Download the PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
