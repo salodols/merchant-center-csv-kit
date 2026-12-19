@@ -4,7 +4,9 @@ Find the products that match one flagged ID, or split a pair of feed exports int
 
 [Try the single-ID check](https://variant-drift-csv.gonzalodbruno.workers.dev/duplicate-variant) · [Try the batch converter](https://variant-drift-csv.gonzalodbruno.workers.dev/)
 
-[Compare two CSV exports in n8n](#optional-automation) · See a missing family or a size change before the next feed sync.
+[Compare two CSV exports in n8n](#optional-automation) · Choose the Google Shopping or Shopify workflow for your files.
+
+[Check Shopify size swaps](https://variant-drift-csv.gonzalodbruno.workers.dev/shopify-variant-changes) · The same three sizes can still be in the file after two of them have switched SKUs.
 
 ## Investigate a checkout or stock warning
 
@@ -58,11 +60,13 @@ Files containing custom option values keep their original batch boundaries. The 
 
 ## Optional automation
 
-If your n8n workflow already receives product exports, [try the separate CSV sub-workflow and its example](https://variant-drift-csv.gonzalodbruno.workers.dev/n8n-product-feed#auto). The free path compares up to 5,000 grouped variants per file in your instance. A size change on `NF-03` returns `ready` and keeps all three siblings together. Remove the `MAR` family instead and the workflow returns `membership_changed` with the missing IDs. Neither result authorizes a sync.
+**Shopify Products CSV** · [Try the Shopify check and its test workflow](https://variant-drift-csv.gonzalodbruno.workers.dev/shopify-variant-changes#automate). Use these when you have handles, stable unique SKUs and option pairs. In the [original](https://variant-drift-csv.gonzalodbruno.workers.dev/shirts-before.csv), `LS-02` is M and `LS-03` is L. In the [proposed file](https://variant-drift-csv.gonzalodbruno.workers.dev/shirts-after.csv), both rows moved and their sizes switched. The free check returns both IDs and keeps the entire family together. Prices and stock are outside the comparison. The samples are for local testing only.
 
-Paid mode is off by default. It requires a subscription, a private header credential and an explicit change inside the check. Once enabled, each eligible run sends one request with the affected product families. If the IDs differ, the columns need review or the changed families exceed 150 products on either side or 96 KiB, it sends nothing. Supply your own trusted baseline and handle errors in the parent workflow.
+**Google Shopping CSV** · If your n8n workflow already receives grouped product exports, [try the feed check and its test workflow](https://variant-drift-csv.gonzalodbruno.workers.dev/n8n-product-feed#auto). The free path compares up to 5,000 grouped variants per file in your instance. A size change on `NF-03` returns `ready` and keeps all three siblings together. Remove the `MAR` family instead and the workflow returns `membership_changed` with the missing IDs. Neither result authorizes a sync.
 
-[Variant Drift on RapidAPI](https://rapidapi.com/GonzaloDols/api/variant-drift) compares a complete JSON batch and separates changed fields, new collisions and existing issues. The API is a separate paid service. The kit never calls it. [See the example and instructions](https://rapidapi.com/GonzaloDols/api/variant-drift/tutorials/check-two-google-shopping-csv-feeds-for-duplicate-variants-before-a-sync).
+**Both download pairs** · Paid mode is off by default. It requires a subscription, a private header credential and an explicit change inside the check. Once enabled, each eligible run sends one request with the affected product families. If the IDs differ, the columns need review or the changed families exceed 150 products on either side or 96 KiB, it sends nothing. Supply your own trusted baseline and handle errors in the parent workflow.
+
+[Variant Drift on RapidAPI](https://rapidapi.com/GonzaloDols/api/variant-drift) compares a complete JSON batch and separates changed fields, new collisions and existing issues. The API is a separate paid service. The local kit never calls it. The external n8n downloads can call it only if you enable paid mode. [See the example and instructions](https://rapidapi.com/GonzaloDols/api/variant-drift/tutorials/check-two-google-shopping-csv-feeds-for-duplicate-variants-before-a-sync).
 
 The [subscription](https://rapidapi.com/GonzaloDols/api/variant-drift/pricing) costs 9 USD per month and stops at 1,000 requests. RapidAPI provides 10 GB of bandwidth per billing cycle and charges the subscriber 1 USD per additional GB, prorated. Review [the bandwidth rules](https://docs.rapidapi.com/docs/connecting-to-an-api) before subscribing. Submit public catalog attributes only.
 
