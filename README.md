@@ -66,6 +66,8 @@ Files containing custom option values keep their original batch boundaries. The 
 
 ## Optional automation
 
+[Variant Drift API reference and saved response](VARIANT-DRIFT.md) · See why NF-03 is the first SKU to check when two blue shirts turn up in the same size. Reading the example is free. Live requests require a paid RapidAPI plan.
+
 **Shopify Products CSV** · [Try the Shopify check and its test workflow](https://variant-drift-csv.gonzalodbruno.workers.dev/shopify-variant-changes#automate). Use these when you have handles, stable unique SKUs and option pairs. In the [original](https://variant-drift-csv.gonzalodbruno.workers.dev/shirts-before.csv), `LS-02` is M and `LS-03` is L. In the [proposed file](https://variant-drift-csv.gonzalodbruno.workers.dev/shirts-after.csv), both rows moved and their sizes switched. The free check returns both IDs and keeps the entire family together. Prices and stock are outside the comparison. The samples are for local testing only.
 
 **Google Shopping CSV** · If your n8n workflow already receives grouped product exports, [try the feed check and its test workflow](https://variant-drift-csv.gonzalodbruno.workers.dev/n8n-product-feed#auto). The free path compares up to 5,000 grouped variants per file in your instance. A size change on `NF-03` returns `ready` and keeps all three siblings together. Remove the `MAR` family instead and the workflow returns `membership_changed` with the missing IDs. Neither result authorizes a sync.
