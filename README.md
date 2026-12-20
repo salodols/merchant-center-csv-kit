@@ -17,6 +17,12 @@ Find the products that match one flagged ID, or split a pair of feed exports int
 
 These two optional n8n workflows each include a synthetic example. Each runs manually without store access, credentials or a subscription. They never write to your store. [Read the privacy and setup notes before pasting data](n8n/README.md).
 
+[Check one variant at two locations in your browser](https://variant-drift-csv.gonzalodbruno.workers.dev/shopify-inventory-import-check#check). Try changing both fresh counts to six. The total stays at twelve and the two discrepancies disappear.
+
+**Need a recount slip for the warehouse?** [Make a one-page stock count PDF in n8n with Gotenberg](stock-pdf/README.md). Enter 36 expected and 31 counted to see a shortage of five units. This separate workflow sends the generated HTML to your own private converter. The two CSV checks above work without it.
+
+If you plan to self-host, [estimate monthly hosting costs](https://variant-drift-csv.gonzalodbruno.workers.dev/n8n-hosting-cost) first. Include the converter and database if you run them. The calculator has an optional Railway referral link that can earn me a commission.
+
 ## Inspect one product in a browser
 
 1. Extract the entire folder and open `duplicate-variant.html` in a recent desktop browser. Choose **Try a duplicate**. The second medium blue shirt has the same size and color as the first.
