@@ -1,8 +1,24 @@
 # Merchant Center CSV kit
 
-Find the products that match one flagged ID, or split a pair of feed exports into JSON batches without breaking a product family across requests. This project runs locally. No installation, account, subscription or API key is needed for either operation.
+Find the products that match a flagged ID or split two feed exports into JSON batches that keep product families together. Both tools run locally for free without an account or API key.
 
 [Try the single-ID check](https://variant-drift-csv.gonzalodbruno.workers.dev/duplicate-variant) · [Try the batch converter](https://variant-drift-csv.gonzalodbruno.workers.dev/)
+
+**Which SKU caused a new duplicate?** [See the saved audit](VARIANT-DRIFT.md#start-with-the-saved-example) to trace a size change to one shirt. For automated checks, the optional [Variant Drift plan](https://rapidapi.com/GonzaloDols/api/variant-drift/pricing) costs **9 USD/month** for up to 1,000 requests. RapidAPI includes 10 GB per billing cycle and charges 1 USD per additional GB, prorated.
+
+<details>
+<summary>Can I check 5,000 variants every day on this plan?</summary>
+
+[Open the converter](https://variant-drift-csv.gonzalodbruno.workers.dev/#prepare), choose **Try 5,000 rows with one size change**, then **Inspect the changed pair**. You can compare the request counts in your browser without using the API.
+
+| What you check in this example | Requests over 30 days |
+| --- | ---: |
+| All 2,500 pairs each day | 34 × 30 = 1,020. The plan stops at 1,000. |
+| All pairs once, then one changed pair each day for 29 days | 34 + 29 = 63 |
+
+The second approach assumes you keep a trusted baseline and can identify every changed family. It skips unchanged issues. Your counts depend on family sizes, row lengths and changes. These figures apply to batches from the converter. The optional n8n checks below handle a single request per run.
+
+</details>
 
 **Two exports to compare in n8n?** Download the [Shopify Products ZIP](https://github.com/salodols/merchant-center-csv-kit/releases/download/n8n-v1.0.1/Shopify-n8n.zip) or the [Google Shopping ZIP](https://github.com/salodols/merchant-center-csv-kit/releases/download/n8n-v1.0.1/Google-Shopping-n8n.zip). Each includes sample CSVs, a manual test and the check it calls. The Shopify ZIP also has a size and colour example with `Product Handle`. [Setup and optional API costs](#optional-automation).
 
