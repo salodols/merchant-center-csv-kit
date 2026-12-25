@@ -12,6 +12,13 @@ Four units separate each location from its target. Adding up the quantities by S
 
 This is a fictional example. It uses **On hand**, the quantity recorded at a location. If your question is how much a customer can buy, check **Available** separately.
 
+**Try it in your browser.** [Open the free two-location check](https://variant-drift-csv.gonzalodbruno.workers.dev/shopify-inventory-import-check#check). It opens with a mug example. Replace the numbers with the bag counts above, in the order **Before, Target, Fresh**.
+
+- Denver — **5, 0, 4**. Enter the zero. A blank would skip Denver.
+- Austin — **8, 12, 8**.
+
+You’ll see **+4** in Denver and **−4** in Austin. Change Denver’s Fresh count to **0** and Austin’s to **12**. The total stays at twelve, but now both locations match.
+
 ## Reproduce the two discrepancies
 
 Use the [free n8n workflow](stock.json). It runs manually without store access. [Import instructions](README.md#how-to-run-a-check) cover the sample and privacy settings. The small tables below are inputs for this exercise. Keep them out of your store.
