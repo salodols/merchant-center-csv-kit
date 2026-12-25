@@ -67,7 +67,7 @@ Both rows now say `exact`. But neither `COAT` nor `GIFT-404` was tested in the s
 
 If the same item sells in multiple countries, [try the two-market Shopify example](https://variant-drift-csv.gonzalodbruno.workers.dev/sold-item-id#shopify). Select **Fixed ES**, then **By market**. Only use country-prefixed IDs when they match your actual feed. The exercise is free and the page includes a disclosed affiliate link.
 
-The free workflow above checks one set of sold IDs. For repeated reviews, the optional Cart Lens kit ($9 once) includes a separate offline tool to compare two lists, a CSV export and printable reports. The sample links to the kit in the marketplace.
+You can run both checks for free as often as you like. If you want to compare the two lists side by side, I sell [Cart Lens for $9](https://automationworkflows.io/product/cart-lens-google-ads-to-merchant-center-id-check-for-n8n). It runs offline in your browser and lets you export a CSV or print a report. You pay once.
 
 ## Inventory by location
 
