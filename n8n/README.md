@@ -73,22 +73,36 @@ You can run both checks for free as often as you like. If you want to compare th
 
 ## Inventory by location
 
-[Worked example: a total of 12 units hides two errors of four](shopify-inventory-import.md)
+Did each store get the count you asked for? Compare the CSV you submitted to Shopify with a fresh **All states** export for the same locations.
 
-[View stock.json](stock.json) · [Shopify inventory CSV instructions](https://help.shopify.com/en/manual/inventory-and-locations/setup/inventory-csv)
+[View stock.json](stock.json)
 
-An import summary may cover several stores. A count can be correct at one and wrong at another. Compare the submitted file with a later **All states** export for the same locations.
+[Set up the workflow](#how-to-run-a-check)
 
-In **Paste import and later export** use the submitted rows in `requested_csv` and the fresh export in `observed_csv`. Use the English columns Handle, Option 1 Value, every other applicable option value, SKU, Location, Bin name, On hand (current) and On hand (new). Leave new counts empty on the fresh export. Keep the original quantities in the submitted file. Limit each table to 50,000 rows.
+**Try the included example.** Run the workflow and open **Review stock differences**. Find the two rows for the blue bag, SKU `0007`, bin A01.
 
-| SKU 0007 | Target | Observed | Difference | Result |
-|---|---:|---:|---:|---|
-| Austin, A01 | 12 | 8 | −4 | Unchanged |
-| Denver | 0 | 0 | 0 | Match |
+- **Austin** still has 8 bags. You asked for 12. The gap is −4 and the result is `UNCHANGED`.
+- **Denver** went from 5 to 0 as requested. The gap is 0 and the result is `MATCH`.
 
-Open **Review stock differences**. Change the fresh Austin count from 8 to 12 in the second node and rerun. Both locations should match. A blank target means no count was requested. Differences are observed minus target. Check skipped rows, orders and transfers before acting. A match cannot establish why stock moved. This workflow does not validate bin moves.
+In **Paste import and later export**, change the Austin count for that bag in `observed_csv` from 8 to 12. Run the workflow again. Both locations should match.
 
-For a second case, [try the two free CSV files](shopify-inventory-import.md#try-a-file-with-missing-and-duplicate-records). Look for a missing SKU, a repeated count and two warehouse discrepancies that cancel out. You can compare the free workflow's rows with a [sample report from my optional paid tool](https://stockproof-kit.gonzalodbruno.workers.dev/).
+**Can two errors cancel out?** In this separate example the two stores have 12 bags between them. One is four short.
+
+[Try the 12 bags](shopify-inventory-import.md)
+
+**Use your own files.** Paste the submitted rows into `requested_csv` and the fresh export into `observed_csv`. Keep the original quantities in the submitted file and leave new counts empty in the fresh export. Limit each table to 50,000 rows.
+
+Use the English columns Handle, Option 1 Value, every other applicable option value, SKU, Location, Bin name, On hand (current) and On hand (new).
+
+[Shopify CSV instructions](https://help.shopify.com/en/manual/inventory-and-locations/setup/inventory-csv)
+
+A blank target means no count was requested. Differences are observed minus target. Check skipped rows, orders and transfers before acting. A match cannot establish why stock moved. This workflow does not validate bin moves.
+
+**Want a report to share?** The free files include a missing SKU, a repeated count and two warehouse discrepancies that cancel out. Run them through this workflow and compare the results with the HTML report from Stockproof, my optional $15 tool. You can read the sample for free.
+
+[Get the two free CSVs](shopify-inventory-import.md#try-a-file-with-missing-and-duplicate-records)
+
+[View the sample report](https://stockproof-kit.gonzalodbruno.workers.dev/)
 
 ## When the same feed breaks again
 
