@@ -2,13 +2,13 @@
 
 Twelve bags in the file. Twelve in the export. Which store has them?
 
-| Location | Before | Target | Fresh | Gap |
-|---|---:|---:|---:|---:|
-| Austin | 8 | 12 | 8 | −4 |
-| Denver | 5 | 0 | 4 | +4 |
-| **Total** | **13** | **12** | **12** | **0** |
+| Store | Target → Fresh | Gap |
+|---|---:|---:|
+| Austin | 12 → 8 | −4 |
+| Denver | 0 → 4 | +4 |
+| **Total** | **12 → 12** | **0** |
 
-Austin is four bags short. Denver has four extra. **Gap = Fresh − Target.** Adding up each SKU hides both errors.
+Before the import, Austin had eight blue bags and Denver had five. You asked for twelve in Austin and zero in Denver. The fresh export shows Austin is four short and Denver has four extra.
 
 [Try these six counts in your browser](https://variant-drift-csv.gonzalodbruno.workers.dev/shopify-inventory-import-check?example=bags#check). Change **Fresh** to **0** in Denver and **12** in Austin. The total is still twelve. This time both locations match. **Restore example** brings the gaps back.
 
