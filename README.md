@@ -4,6 +4,11 @@ Find the products that match a flagged ID or split two feed exports into JSON ba
 
 [Try the single-ID check](https://variant-drift-csv.gonzalodbruno.workers.dev/duplicate-variant) · [Try the batch converter](https://variant-drift-csv.gonzalodbruno.workers.dev/)
 
+**Checking store data?** Both n8n examples run on sample data without a store login.
+
+- [Shopify inventory](n8n/README.md#inventory-by-location) · Check each location after a CSV import.
+- [Google Ads cart IDs](n8n/README.md#sold-item-ids) · Find sold items missing from your feed.
+
 **Which SKU caused a new duplicate?** [See the saved audit](VARIANT-DRIFT.md#start-with-the-saved-example) to trace a size change to one shirt. For automated checks, the optional [Variant Drift plan](https://rapidapi.com/GonzaloDols/api/variant-drift/pricing) costs **9 USD/month** for up to 1,000 requests. RapidAPI includes 10 GB per billing cycle and charges 1 USD per additional GB, prorated.
 
 <details>
@@ -26,14 +31,21 @@ The second approach assumes you keep a trusted baseline and can identify every c
 
 ## Investigate a checkout or stock warning
 
-| What happened? | First check | Sample result |
-|---|---|---|
-| Google Ads reports sold item IDs that it can't match to Merchant Center | [Compare the cart and the feed](n8n/README.md#sold-item-ids) | [Open a 10-ID sample report](https://cart-lens-kit.gonzalodbruno.workers.dev/). Look for `COAT`. Two variants share the same group. |
-| Shopify reports a successful CSV import, but a location has the wrong count | [Check the stock at each location](n8n/README.md#inventory-by-location) | One location correctly reached zero. Another is four units short. |
+**Google Ads can't match a sold item to Merchant Center.** Look up `COAT` in the report. Two variants share the same group.
 
-These two optional n8n workflows each include a synthetic example. Each runs manually without store access, credentials or a subscription. They never write to your store. [Read the privacy and setup notes before pasting data](n8n/README.md).
+[See the 10-ID report](https://cart-lens-kit.gonzalodbruno.workers.dev/)
 
-[Check one variant at two locations in your browser](https://variant-drift-csv.gonzalodbruno.workers.dev/shopify-inventory-import-check#check). Try changing both fresh counts to six. The total stays at twelve and the two discrepancies disappear.
+[Check your cart IDs](n8n/README.md#sold-item-ids)
+
+**Shopify says the import succeeded.** In the n8n example, Denver reached zero as requested. Austin is still four bags short.
+
+[Check stock by location](n8n/README.md#inventory-by-location)
+
+**What if the total looks right?** Try the separate browser example with 12 mugs. Change both fresh counts to six. The total stays at twelve and both gaps disappear.
+
+[Try the 12 mugs](https://variant-drift-csv.gonzalodbruno.workers.dev/shopify-inventory-import-check#check)
+
+Both n8n checks run manually. They never write to your store or need a subscription. Read the [setup and privacy notes](n8n/README.md) before pasting data.
 
 **Need a recount slip for the warehouse?** [Make a one-page stock count PDF in n8n with Gotenberg](stock-pdf/README.md). Enter 36 expected and 31 counted to see a shortage of five units. This separate workflow sends the generated HTML to your own private converter. The two CSV checks above work without it.
 
