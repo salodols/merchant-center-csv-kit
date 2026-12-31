@@ -96,11 +96,17 @@ If the IDs look right but two colors or sizes have become indistinguishable, [ch
 
 ## What would hosting cost?
 
-These checks run when you start them. If you already have a private n8n workspace, try the sample there. If you just want to see the results, [run the examples locally with Node.js](#reproduce-the-checks). You can do that without a hosting account.
+These checks run when you start them. If you already have a private n8n workspace, try the sample there. To check that the examples work without a hosting account, [run them locally with Node.js](#reproduce-the-checks). The script prints a short test summary. Open the last node in n8n to see the full table.
 
 For a separate n8n instance, [estimate the monthly cost](https://variant-drift-csv.gonzalodbruno.workers.dev/n8n-hosting-cost). Include the database and any workers. The example uses hypothetical monthly averages. I haven't measured these workflows on a hosted server.
 
-Already paying for Railway? Select **Already on Railway** and use the extra resources only. For example, suppose a Hobby workspace uses $4 of its $5 minimum each month. At [Railway's published rates](https://docs.railway.com/pricing/plans), an extra 0.1 GB of average memory adds $1 of usage. The bill stays at $5. Change that to 0.15 GB and the bill rises to $5.50, assuming everything else stays the same.
+Already paying for Railway? Try this example to see how much extra memory fits in the Hobby plan's [monthly minimum](https://docs.railway.com/pricing/plans).
+
+1. Select **Memory only**, then **Already on Railway**. This sets CPU, storage and traffic to zero so you can test memory on its own.
+2. Leave **Existing usage** at **4** USD and enter **0.1** GB in **Average memory**. That adds one dollar of usage. **Bill after** stays at **5.00 USD**.
+3. Change **Average memory** to **0.15** GB. **Bill after** rises to **5.50 USD**, an extra **0.50 USD** per month.
+
+For your own estimate, enter your current usage before the plan minimum and include all additional resources.
 
 The calculator includes an optional Railway referral link. I may earn a commission if you sign up through it and become a paying customer.
 
