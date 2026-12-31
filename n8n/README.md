@@ -2,6 +2,8 @@
 
 Start with a warning and two tables. Each workflow runs on demand and ends with a review table. Use the examples first. Neither workflow makes an API call or changes your catalog, stock or tags.
 
+**No n8n workspace yet?** [Try the examples offline or compare hosting costs](#what-would-hosting-cost).
+
 ## How to run a check
 
 1. Download [the Google Ads workflow](https://raw.githubusercontent.com/salodols/merchant-center-csv-kit/main/n8n/cart.json) or [the Shopify workflow](https://raw.githubusercontent.com/salodols/merchant-center-csv-kit/main/n8n/stock.json). If the browser displays text, save it as a JSON file. You can also download the repository ZIP from **Code**.
@@ -91,6 +93,16 @@ For a second case, [try the two free CSV files](shopify-inventory-import.md#try-
 ## When the same feed breaks again
 
 If the IDs look right but two colors or sizes have become indistinguishable, [check one product family for free](https://variant-drift-csv.gonzalodbruno.workers.dev/duplicate-variant). For ongoing checks before publishing, [prepare two complete snapshots locally](../README.md#prepare-a-complete-comparison). The separate [Variant Drift API](https://rapidapi.com/GonzaloDols/api/variant-drift) compares variant attributes across snapshots. It does not reconcile stock or purchase events. [Pricing and bandwidth limits](../README.md#optional-automation).
+
+## What would hosting cost?
+
+These checks run when you start them. If you already have a private n8n workspace, try the sample there. If you just want to see the results, [run the examples locally with Node.js](#reproduce-the-checks). You can do that without a hosting account.
+
+For a separate n8n instance, [estimate the monthly cost](https://variant-drift-csv.gonzalodbruno.workers.dev/n8n-hosting-cost). Include the database and any workers. The example uses hypothetical monthly averages. I haven't measured these workflows on a hosted server.
+
+Already paying for Railway? Select **Already on Railway** and use the extra resources only. For example, suppose a Hobby workspace uses $4 of its $5 minimum each month. At [Railway's published rates](https://docs.railway.com/pricing/plans), an extra 0.1 GB of average memory adds $1 of usage. The bill stays at $5. Change that to 0.15 GB and the bill rises to $5.50, assuming everything else stays the same.
+
+The calculator includes an optional Railway referral link. I may earn a commission if you sign up through it and become a paying customer.
 
 ## Reproduce the checks
 
