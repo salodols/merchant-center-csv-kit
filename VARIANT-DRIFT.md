@@ -1,12 +1,28 @@
 # Variant Drift API v1
 
-Official reference for [Variant Drift on RapidAPI](https://rapidapi.com/GonzaloDols/api/variant-drift). Check which product changed before you sync a Google Shopping feed or import a Shopify export. The API reads the JSON you send. It cannot change a store or predict approval by Google.
+Find the SKU behind a new duplicate in a Google Shopping feed or Shopify export. The API reads JSON and never changes your store.
 
-[Website and CSV tool](https://variant-drift-csv.gonzalodbruno.workers.dev/) · [OpenAPI 3.0](https://variant-drift-csv.gonzalodbruno.workers.dev/openapi.json) · [Postman collection](https://variant-drift-csv.gonzalodbruno.workers.dev/variant-drift.postman_collection.json) · [Plan and limits](https://rapidapi.com/GonzaloDols/api/variant-drift/pricing)
+[**Check your CSVs for free**](https://variant-drift-csv.gonzalodbruno.workers.dev/#prepare) to count the requests for one run. The converter prepares batches in your browser without calling the API.
+
+[**RapidAPI Basic · $9 USD/month**](https://rapidapi.com/GonzaloDols/api/variant-drift/pricing) has a hard cap of **1,000 requests per billing cycle**. Bandwidth is separate. RapidAPI includes 10 GB and charges $1 per additional GB, prorated.
+
+[Request](#request-body) · [Response](#saved-response) · [First call](#access-and-terms-of-use) · [OpenAPI](https://variant-drift-csv.gonzalodbruno.workers.dev/openapi.json) · [Postman](https://variant-drift-csv.gonzalodbruno.workers.dev/variant-drift.postman_collection.json)
+
+<details>
+<summary>Will 5,000 variants fit if I run this every day?</summary>
+
+In the [converter](https://variant-drift-csv.gonzalodbruno.workers.dev/#prepare), select **Try 5,000 rows with one size change**. Keep the 30-run default. These fictional products form 2,500 pairs.
+
+- Comparing the full feed daily for 30 days takes 34 × 30 = **1,020 requests**. The last run would not fit.
+- Select **Inspect the changed pair**. A full baseline and 29 updates with one changed pair each take 34 + 29 = **63 requests**. You still have to keep the baseline and check for removals.
+
+Use the second option only if you can track all changes and keep whole product families together. It skips existing problems in untouched families. Try your own exports. Long rows, larger families and retries can raise the count.
+
+</details>
 
 ## Start with the saved example
 
-Two blue shirts now have the same size. Which SKU should you investigate first? Each snapshot contains five fictional products. You can compare the request and response below without an account or a live call.
+Two blue shirts now have the same size. Which SKU should you investigate first? Each snapshot has five products. Read the saved example below or select **Try 5 example rows** in the [converter](https://variant-drift-csv.gonzalodbruno.workers.dev/#prepare). The CSV sample uses `Blue` and `Rust` where the JSON below uses `azul` and `teja`. Each example keeps its own labels in both snapshots. Mixing the two can make an unchanged color look like an edit.
 
 | SKU | Previous | Current | What to check |
 | --- | --- | --- | --- |
@@ -14,7 +30,9 @@ Two blue shirts now have the same size. Which SKU should you investigate first? 
 | NF-03 | azul, L | azul, M | Check the mapping for this SKU first. |
 | MR-12 | 41, no color | 41, no color | Another group has a pre-existing gap. |
 
-The API reports a new `SAME_VARIANT` for the pair and an `AXIS_CHANGED` for NF-03 alone. Two findings can point to the same change. A missing color on MR-12 already existed. If the original size of NF-03 is correct, restore it in the source and compare again. The missing color will still need separate review.
+The API cannot predict Google approval. It reports a new `SAME_VARIANT` for the pair and an `AXIS_CHANGED` for NF-03 alone. Two findings can point to the same change. A missing color on MR-12 already existed. If the original size of NF-03 is correct, restore it in the source and compare again. The missing color will still need separate review.
+
+**Check the duplicate before you automate.** [Open the free single-SKU check](https://variant-drift-csv.gonzalodbruno.workers.dev/duplicate-variant). Choose **Try a duplicate** to see the conflicting shirts. To check a whole feed repeatedly, use the [hosted API](#access-and-terms-of-use).
 
 ### Request body
 
@@ -63,7 +81,9 @@ The API reports a new `SAME_VARIANT` for the pair and an `AXIS_CHANGED` for NF-0
 
 ## Access and terms of use
 
-The [RapidAPI plan](https://rapidapi.com/GonzaloDols/api/variant-drift/pricing) costs **USD 9 per month** with a hard limit of 1,000 requests per billing cycle. RapidAPI includes 10 GB of bandwidth per cycle and charges the subscriber USD 1 per additional GB, prorated. Review [RapidAPI terms](https://rapidapi.com/page/terms) and the [bandwidth policy](https://docs.rapidapi.com/docs/connecting-to-an-api) before subscribing. The repository license covers the documentation and local kit. Access to the hosted service requires a separate subscription.
+1. To inspect the example without spending money, import the [Postman collection](https://variant-drift-csv.gonzalodbruno.workers.dev/variant-drift.postman_collection.json) into a private workspace. Open the saved response without pressing **Send**.
+2. For live calls, review the [terms](https://rapidapi.com/page/terms) and [bandwidth policy](https://docs.rapidapi.com/docs/connecting-to-an-api), then choose **Basic** on [RapidAPI](https://rapidapi.com/GonzaloDols/api/variant-drift/pricing). The repository license covers the documentation and local kit. The API subscription is separate.
+3. With an active subscription, send the [sample request](#request-body) once over HTTPS. This counts against the plan. Expect a new duplicate for NF-02 and NF-03 and a size change for NF-03. Check those results before using your own batches.
 
 Use only public product attributes that you have permission to process. Keep customer data, store credentials and personal information out of the body. Never commit your private key. The following is a header template for a paid request, with a placeholder for your key.
 
@@ -75,7 +95,7 @@ X-RapidAPI-Key: <your private RapidAPI app key>
 Content-Type: application/json
 ```
 
-Use HTTPS at `https://variant-drift.p.rapidapi.com/v1/audit`. To inspect the example offline, import the Postman file into a private workspace and open the saved response without pressing Send.
+Use HTTPS at `https://variant-drift.p.rapidapi.com/v1/audit`. Each batch is a separate request. If you have 34 batches and only 14 calls left, wait for the next cycle before starting a full check.
 
 ## Prepare a batch
 
